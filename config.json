@@ -6,10 +6,21 @@
   "opacity": 0.9,
   "margin": 2.8,
   "subtitle": "© 2026 · All rights reserved",
+  "show_label": true,
   "format": "same",
   "quality": 95,
   "suffix": "_tonghub",
   "embed_exif": true,
   "overwrite": false,
-  "interval": 2.0
+  "interval": 2.0,
+  "watermark": "",
+  "watermark_remove_bg": false,
+  "watermark_bg_mode": "auto",
+  "watermark_bg_tolerance": 38,
+  "watermark_bg_feather": 12,
+  "watermark_trim": true,
+  "watermark_mono": false,
+  "watermark_shape": "none",
+  "brand_text": "",
+  "author": "TongHub"
 }

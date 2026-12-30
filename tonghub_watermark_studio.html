@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TongHub — Auto Watermark Studio (Offline)</title>
+  <title>TongHub — Auto Watermark Studio v1.1.0</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309090B'/%3E%3Cpath d='M 14 10 H 38 V 50 L 34 54 H 26 V 22 H 10 V 14 Z' fill='%23FFFFFF'/%3E%3Ccircle cx='48' cy='16' r='6.2' fill='%23F97316'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -61,14 +61,10 @@
       gap: 12px;
       flex-wrap: wrap;
     }
-    .brand-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand-row { display: inline-flex; align-items: center; gap: 10px; }
     .brand-title { font-weight: 600; font-size: 15px; letter-spacing: -0.02em; }
     .brand-sub { color: var(--muted); font-size: 12px; }
-    .hdr-actions { display: flex; align-items: center; gap: 8px; }
+    .hdr-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill-badge {
       font-family: var(--mono);
       font-size: 11px;
@@ -76,9 +72,8 @@
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--card);
-      color: var(--muted);
+      color: var(--fg);
     }
-    .pill-badge.live { color: var(--fg); }
     .pill-dot {
       display: inline-block;
       width: 6px;
@@ -88,13 +83,14 @@
       margin-right: 5px;
       vertical-align: middle;
     }
+    .pill-dot.ok { background: var(--ok); }
     .icon-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      height: 32px;
-      padding: 0 11px;
+      gap: 5px;
+      height: 31px;
+      padding: 0 10px;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--card);
@@ -108,15 +104,15 @@
     .main-grid {
       flex: 1;
       width: 100%;
-      max-width: 1320px;
+      max-width: 1360px;
       margin: 0 auto;
       padding: 16px;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 340px;
+      grid-template-columns: minmax(0, 1fr) 372px;
       gap: 16px;
       align-items: start;
     }
-    @media (max-width: 960px) {
+    @media (max-width: 980px) {
       .main-grid { grid-template-columns: minmax(0, 1fr); }
     }
     .panel {
@@ -125,44 +121,23 @@
       border-radius: var(--radius);
       padding: 14px;
     }
-    .stage-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .stage-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .meta-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-    .meta-chip {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 3px 8px;
-    }
+    .stage-panel { display: flex; flex-direction: column; gap: 12px; }
+    .stage-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .meta-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+    .meta-chip { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 3px 8px; }
     .meta-chip strong { color: var(--fg); font-weight: 600; }
-    .canvas-shell {
-      position: relative;
+    .checker {
       background-color: var(--bg);
       background-image:
-        linear-gradient(45deg, rgba(128,128,128,0.08) 25%, transparent 25%),
-        linear-gradient(-45deg, rgba(128,128,128,0.08) 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, rgba(128,128,128,0.08) 75%),
-        linear-gradient(-45deg, transparent 75%, rgba(128,128,128,0.08) 75%);
-      background-size: 20px 20px;
-      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+        linear-gradient(45deg, rgba(128,128,128,0.10) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(128,128,128,0.10) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(128,128,128,0.10) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(128,128,128,0.10) 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+    }
+    .canvas-shell {
+      position: relative;
       border: 1px solid var(--border);
       border-radius: 12px;
       min-height: 360px;
@@ -174,10 +149,7 @@
       padding: 12px;
       transition: border-color 0.15s ease;
     }
-    .canvas-shell.drag-over {
-      border-color: var(--accent);
-      box-shadow: inset 0 0 0 2px var(--accent-soft);
-    }
+    .canvas-shell.drag-over { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent-soft); }
     #previewCanvas {
       max-width: 100%;
       max-height: calc(62vh - 26px);
@@ -197,7 +169,7 @@
       border: 1px dashed var(--border);
       border-radius: 10px;
       background: var(--surface);
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--muted);
     }
     .drop-banner strong { color: var(--fg); }
@@ -205,9 +177,9 @@
       position: absolute;
       top: 12px;
       left: 12px;
-      background: rgba(9, 9, 11, 0.82);
+      background: rgba(9, 9, 11, 0.84);
       color: #fafafa;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       font-family: var(--mono);
       font-size: 11px;
       padding: 3px 9px;
@@ -217,109 +189,68 @@
       transition: opacity 0.12s ease;
     }
     .compare-badge.show { opacity: 1; }
-    .queue-bar {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-    }
-    .queue-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .filmstrip {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
+    .queue-bar { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .queue-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+    .filmstrip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
     .thumb-item {
       position: relative;
-      flex: 0 0 74px;
-      height: 74px;
+      flex: 0 0 68px;
+      height: 68px;
       border-radius: 9px;
       border: 2px solid var(--border);
       overflow: hidden;
       cursor: pointer;
       background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       transition: border-color 0.15s ease;
     }
     .thumb-item.active { border-color: var(--accent); }
     .thumb-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-item.wm-lib { flex: 0 0 58px; height: 58px; padding: 4px; flex-direction: column; gap: 2px; font-size: 10px; color: var(--muted); }
+    .thumb-item.wm-lib img { object-fit: contain; }
     .thumb-rm {
       position: absolute;
-      top: 3px;
-      right: 3px;
-      width: 18px;
-      height: 18px;
+      top: 2px;
+      right: 2px;
+      width: 17px;
+      height: 17px;
       border: none;
       border-radius: 50%;
       background: rgba(9, 9, 11, 0.85);
       color: #fff;
-      font-size: 12px;
-      line-height: 18px;
+      font-size: 11px;
+      line-height: 17px;
       text-align: center;
       padding: 0;
       cursor: pointer;
     }
     .thumb-rm:hover { background: var(--danger); }
-    .controls-panel { display: flex; flex-direction: column; gap: 14px; }
-    .ctrl-group {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
+    .controls-panel { display: flex; flex-direction: column; gap: 12px; }
+    .ctrl-group { display: flex; flex-direction: column; gap: 7px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
     .ctrl-group:last-of-type { border-bottom: none; padding-bottom: 0; }
-    .ctrl-label-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 500;
-    }
-    .ctrl-val {
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-    .seg-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-    }
-    .seg-grid.styles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ctrl-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 500; }
+    .ctrl-val { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .seg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .seg-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .seg-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .seg-btn {
-      padding: 7px 6px;
+      padding: 6px 5px;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 500;
       cursor: pointer;
       color: var(--muted);
       transition: all 0.14s ease;
     }
     .seg-btn:hover { color: var(--fg); border-color: var(--muted); }
-    .seg-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--fg);
-    }
-    .pos-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-    }
+    .seg-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--fg); }
+    .pos-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .pos-btn {
-      height: 36px;
+      height: 34px;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -327,54 +258,66 @@
       font-size: 11px;
       color: var(--muted);
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
       transition: all 0.14s ease;
     }
     .pos-btn:hover { border-color: var(--muted); color: var(--fg); }
-    .pos-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--fg);
-    }
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
+    .pos-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--fg); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; margin: 0; }
     .text-input, .select-input {
       width: 100%;
-      height: 34px;
-      padding: 0 10px;
-      border-radius: 9px;
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface);
-      font-size: 12.5px;
+      font-size: 12px;
       outline: none;
     }
     .text-input:focus, .select-input:focus { border-color: var(--accent); }
+    .url-row { display: flex; gap: 6px; }
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .switch-row {
+    .switch-row { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
+    .switch-row input { accent-color: var(--accent); margin: 0; }
+    .wm-preview-box {
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      height: 88px;
+      padding: 8px;
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--muted);
+      justify-content: center;
+      position: relative;
+      outline: none;
       cursor: pointer;
-      user-select: none;
+      transition: border-color 0.15s ease;
     }
-    .switch-row input { accent-color: var(--accent); }
+    .wm-preview-box:focus, .wm-preview-box.drag-over {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    #wmPreviewCanvas { max-width: 100%; max-height: 70px; width: auto; height: auto; display: block; }
+    .wm-preview-hint { font-size: 11px; color: var(--muted); text-align: center; pointer-events: none; }
+    .wm-subbox {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mini-note { font-size: 11px; color: var(--muted); line-height: 1.35; }
+    .mini-note.err { color: var(--danger); }
+    .mini-note.ok { color: var(--ok); }
     .btn-primary {
       width: 100%;
-      height: 38px;
+      height: 36px;
       border-radius: 10px;
       border: none;
       background: var(--accent);
       color: #ffffff;
       font-weight: 600;
-      font-size: 13px;
+      font-size: 12.5px;
       cursor: pointer;
       transition: background 0.15s ease, opacity 0.15s ease;
     }
@@ -382,45 +325,25 @@
     .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-secondary {
       width: 100%;
-      height: 36px;
+      height: 34px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--fg);
       font-weight: 500;
-      font-size: 12.5px;
+      font-size: 12px;
       cursor: pointer;
       transition: border-color 0.15s ease;
     }
     .btn-secondary:hover { border-color: var(--accent); }
     .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
-    .progress-wrap {
-      display: none;
-      flex-direction: column;
-      gap: 5px;
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--muted);
-    }
+    .progress-wrap { display: none; flex-direction: column; gap: 5px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
     .progress-wrap.active { display: flex; }
-    .progress-track {
-      height: 6px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      transition: width 0.12s ease;
-    }
-    .status-note {
-      font-size: 11.5px;
-      color: var(--muted);
-      min-height: 16px;
-    }
+    .progress-track { height: 6px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.12s ease; }
+    .status-note { font-size: 11.5px; color: var(--muted); min-height: 16px; }
+    .status-note.ok { color: var(--ok); }
+    .status-note.err { color: var(--danger); }
     .ts-brand-footer {
       display: flex;
       flex-wrap: wrap;
@@ -453,48 +376,17 @@
       border-radius: 16px;
       background: var(--card);
       color: var(--fg);
-      width: min(400px, calc(100vw - 32px));
+      width: min(410px, calc(100vw - 32px));
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
     }
-    .ts-about-dialog::backdrop {
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(4px);
-    }
+    .ts-about-dialog::backdrop { background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(4px); }
     .ts-about-body { padding: 18px; }
-    .ts-about-hdr {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-    }
+    .ts-about-hdr { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
     .ts-about-id { display: flex; align-items: center; gap: 12px; }
-    .ts-about-close {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      border-radius: 8px;
-      width: 28px;
-      height: 28px;
-      cursor: pointer;
-      font-size: 16px;
-    }
-    .ts-about-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 14px;
-      font-family: var(--mono);
-      font-size: 12px;
-    }
-    .ts-about-cell {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
-    .ts-about-label { color: var(--muted); font-size: 10.5px; text-transform: uppercase; }
+    .ts-about-close { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 8px; width: 28px; height: 28px; cursor: pointer; font-size: 16px; }
+    .ts-about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; font-family: var(--mono); font-size: 11.5px; }
+    .ts-about-cell { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .ts-about-label { color: var(--muted); font-size: 10px; text-transform: uppercase; }
     .ts-about-val { color: var(--fg); margin-top: 2px; word-break: break-word; }
     .hidden { display: none !important; }
   </style>
@@ -508,12 +400,12 @@
       </svg>
       <div>
         <div class="brand-title">TongHub Auto Watermark Studio</div>
-        <div class="brand-sub">Đóng dấu bản quyền Chamfer T hàng loạt · 100% offline trên trình duyệt</div>
+        <div class="brand-sub">Chamfer T hoặc chuyển ảnh bất kỳ thành watermark · Hàng loạt &amp; ZIP</div>
       </div>
     </div>
     <div class="hdr-actions">
-      <span class="pill-badge live"><span class="pill-dot"></span>Offline Local</span>
-      <button id="themeToggle" class="icon-btn" type="button" title="Đổi giao diện Sáng / Tối">Sáng / Tối</button>
+      <span id="modePill" class="pill-badge"><span id="modeDot" class="pill-dot"></span><span id="modeLabel">Offline Local</span></span>
+      <button id="themeToggle" class="icon-btn" type="button">Sáng / Tối</button>
     </div>
   </header>
 
@@ -528,13 +420,13 @@
         <button id="compareBtn" class="icon-btn" type="button">Giữ để xem ảnh gốc</button>
       </div>
 
-      <div id="dropZone" class="canvas-shell" title="Kéo thả ảnh vào đây hoặc nhấn Ctrl+V">
+      <div id="dropZone" class="canvas-shell checker" title="Kéo thả ảnh cần đóng dấu vào đây hoặc nhấn Ctrl+V">
         <canvas id="previewCanvas"></canvas>
         <div id="compareBadge" class="compare-badge">ẢNH GỐC</div>
       </div>
 
       <div class="drop-banner">
-        <span>Kéo thả nhiều ảnh vào khung trên, <strong>Ctrl+V</strong> dán ảnh, hoặc bấm chọn file (không gửi dữ liệu lên mạng).</span>
+        <span>Kéo thả ảnh cần đóng dấu vào khung trên, <strong>Ctrl+V</strong> dán ảnh, hoặc chọn file.</span>
         <div style="display:flex;gap:8px;">
           <input id="fileInput" type="file" multiple accept="image/*" class="hidden" />
           <button id="pickFilesBtn" class="icon-btn" type="button">+ Thêm ảnh</button>
@@ -552,12 +444,77 @@
     </section>
 
     <aside class="panel controls-panel">
+      <!-- v1.1.0 Watermark Source & Converter -->
       <div class="ctrl-group">
         <div class="ctrl-label-row">
-          <span>Kiểu dấu (Style)</span>
-          <span class="ctrl-val" id="styleVal">pill</span>
+          <span>Nguồn Watermark</span>
+          <span class="ctrl-val" id="wmSourceVal">TongHub</span>
         </div>
-        <div class="seg-grid styles" id="styleGroup">
+        <div class="seg-grid two" id="wmSourceGroup">
+          <button class="seg-btn active" type="button" data-src="default">TongHub (Mặc định)</button>
+          <button class="seg-btn" type="button" data-src="custom">Ảnh tùy chỉnh</button>
+        </div>
+
+        <div id="wmLibStrip" class="filmstrip" style="padding-top:2px;"></div>
+
+        <div id="customWmPanel" class="wm-subbox hidden">
+          <div id="wmDropBox" class="wm-preview-box checker" tabindex="0" title="Click rồi nhấn Ctrl+V, hoặc kéo-thả ảnh watermark vào đây">
+            <canvas id="wmPreviewCanvas" class="hidden"></canvas>
+            <div id="wmEmptyHint" class="wm-preview-hint">Kéo thả logo/ảnh vào đây<br/>hoặc click rồi nhấn <strong>Ctrl+V</strong></div>
+          </div>
+
+          <div class="url-row">
+            <input id="wmUrlInput" class="text-input" type="url" placeholder="Dán URL ảnh trên mạng (https://...)" />
+            <button id="wmFetchBtn" class="icon-btn" type="button" style="flex-shrink:0;">Tải URL</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <input id="wmFileInput" type="file" accept="image/*" class="hidden" />
+            <button id="wmPickBtn" class="icon-btn" type="button" style="flex:1;">+ Chọn file</button>
+            <button id="wmPasteBtn" class="icon-btn" type="button" style="flex:1;">Dán Clipboard</button>
+            <button id="wmSaveLibBtn" class="icon-btn" type="button" title="Lưu watermark hiện tại vào thư viện">Lưu TV</button>
+          </div>
+          <div id="wmStatus" class="mini-note">Hỗ trợ PNG, JPG, WebP, SVG, BMP.</div>
+
+          <div class="ctrl-label-row" style="margin-top:2px;">
+            <span>Preset chuyển đổi</span>
+          </div>
+          <div class="seg-grid four" id="wmPresetGroup">
+            <button class="seg-btn active" type="button" data-preset="original">Gốc</button>
+            <button class="seg-btn" type="button" data-preset="nobg">Tách nền</button>
+            <button class="seg-btn" type="button" data-preset="mono">Đơn sắc</button>
+            <button class="seg-btn" type="button" data-preset="seal">Tròn</button>
+          </div>
+
+          <label class="switch-row"><input id="wmRemoveBg" type="checkbox" /> Tách nền đơn sắc (Flood-fill viền)</label>
+          <div id="wmBgControls" class="hidden" style="display:flex;flex-direction:column;gap:6px;">
+            <select id="wmBgMode" class="select-input">
+              <option value="auto">Tự nhận màu viền (Auto)</option>
+              <option value="white">Nền trắng</option>
+              <option value="black">Nền đen</option>
+            </select>
+            <div class="ctrl-label-row"><span>Ngưỡng tách nền</span><span class="ctrl-val" id="wmTolVal">38</span></div>
+            <input id="wmTolRange" type="range" min="5" max="95" step="1" value="38" />
+            <div class="ctrl-label-row"><span>Làm mềm viền</span><span class="ctrl-val" id="wmFeatherVal">12</span></div>
+            <input id="wmFeatherRange" type="range" min="0" max="30" step="1" value="12" />
+          </div>
+
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <label class="switch-row"><input id="wmTrim" type="checkbox" checked /> Cắt viền thừa</label>
+            <label class="switch-row"><input id="wmMono" type="checkbox" /> Đơn sắc Sáng/Tối</label>
+          </div>
+
+          <div class="ctrl-label-row"><span>Bo khung con dấu</span></div>
+          <div class="seg-grid" id="wmShapeGroup">
+            <button class="seg-btn active" type="button" data-shape="none">Không</button>
+            <button class="seg-btn" type="button" data-shape="rounded">Bo góc</button>
+            <button class="seg-btn" type="button" data-shape="circle">Tròn</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label-row"><span>Kiểu dấu (Style)</span><span class="ctrl-val" id="styleVal">pill</span></div>
+        <div class="seg-grid" id="styleGroup">
           <button class="seg-btn active" type="button" data-style="pill">Pill</button>
           <button class="seg-btn" type="button" data-style="minimal">Minimal</button>
           <button class="seg-btn" type="button" data-style="lockup">Lockup</button>
@@ -567,10 +524,7 @@
       </div>
 
       <div class="ctrl-group">
-        <div class="ctrl-label-row">
-          <span>Vị trí neo (Position)</span>
-          <span class="ctrl-val" id="posVal">bottom-left</span>
-        </div>
+        <div class="ctrl-label-row"><span>Vị trí neo (Position)</span><span class="ctrl-val" id="posVal">bottom-left</span></div>
         <div class="pos-grid" id="posGroup">
           <button class="pos-btn" type="button" data-pos="top-left">TL</button>
           <button class="pos-btn" type="button" data-pos="center">C</button>
@@ -582,10 +536,7 @@
       </div>
 
       <div class="ctrl-group">
-        <div class="ctrl-label-row">
-          <span>Tương phản (Theme)</span>
-          <span class="ctrl-val" id="themeDetectVal">Auto</span>
-        </div>
+        <div class="ctrl-label-row"><span>Tương phản (Theme)</span><span class="ctrl-val" id="themeDetectVal">Auto</span></div>
         <div class="seg-grid" id="themeGroup">
           <button class="seg-btn active" type="button" data-theme="auto">Auto</button>
           <button class="seg-btn" type="button" data-theme="dark">Dark</button>
@@ -596,26 +547,27 @@
       <div class="ctrl-group">
         <div class="ctrl-label-row"><span>Tỉ lệ (Scale)</span><span class="ctrl-val" id="scaleVal">100%</span></div>
         <input id="scaleRange" type="range" min="50" max="200" step="5" value="100" />
-
         <div class="ctrl-label-row" style="margin-top:4px;"><span>Độ đậm (Opacity)</span><span class="ctrl-val" id="opacityVal">90%</span></div>
         <input id="opacityRange" type="range" min="10" max="100" step="2" value="90" />
-
         <div class="ctrl-label-row" style="margin-top:4px;"><span>Lề an toàn (Margin)</span><span class="ctrl-val" id="marginVal">2.8%</span></div>
         <input id="marginRange" type="range" min="1" max="8" step="0.2" value="2.8" />
       </div>
 
       <div class="ctrl-group">
         <div class="ctrl-label-row">
-          <span>Dòng phụ (Subtitle)</span>
-          <label class="switch-row"><input id="subToggle" type="checkbox" checked /> Hiện</label>
+          <span>Nhãn chữ (Text)</span>
+          <label class="switch-row"><input id="showLabelToggle" type="checkbox" checked /> Kèm chữ</label>
         </div>
-        <input id="subInput" class="text-input" type="text" value="© 2026 · All rights reserved" placeholder="Ví dụ: © 2026 · All rights reserved" />
+        <div id="labelFields" style="display:flex;flex-direction:column;gap:6px;">
+          <input id="brandTextInput" class="text-input" type="text" value="" placeholder="Tiêu đề riêng (trống = TongHub khi mặc định)" />
+          <input id="subInput" class="text-input" type="text" value="© 2026 · All rights reserved" placeholder="Dòng phụ (ví dụ: © 2026 · All rights reserved)" />
+        </div>
       </div>
 
       <div class="ctrl-group">
         <div class="two-col">
           <div>
-            <div class="ctrl-label-row" style="margin-bottom:4px;"><span>Định dạng xuất</span></div>
+            <div class="ctrl-label-row" style="margin-bottom:4px;"><span>Định dạng</span></div>
             <select id="formatSelect" class="select-input">
               <option value="image/jpeg">JPEG (.jpg)</option>
               <option value="image/png">PNG (.png)</option>
@@ -631,9 +583,10 @@
         <input id="qualityRange" type="range" min="70" max="100" step="1" value="95" />
       </div>
 
-      <div class="ctrl-group" style="gap:8px;">
+      <div class="ctrl-group" style="gap:7px;">
         <button id="downloadOneBtn" class="btn-primary" type="button">Tải ảnh hiện tại</button>
         <button id="downloadZipBtn" class="btn-secondary" type="button">Tải tất cả (.ZIP)</button>
+        <button id="saveConfigBtn" class="btn-secondary" type="button">Lưu cho Drop &amp; Watch (config.json)</button>
         <button id="resetBtn" class="icon-btn" type="button" style="width:100%;">Đặt lại mặc định</button>
         <div id="progressWrap" class="progress-wrap">
           <span id="progressText">Đang xuất 0/0...</span>
@@ -644,19 +597,15 @@
     </aside>
   </main>
 
-  <footer id="ts-brand-footer" class="ts-brand-footer"
-          data-project="Auto Watermark Studio"
-          data-version="1.0.0"
-          data-engine="HTML5 Canvas + Pure-JS ZIP"
-          data-license="MIT / Custom by TongHub">
+  <footer id="ts-brand-footer" class="ts-brand-footer" data-project="Auto Watermark Studio" data-version="1.1.0">
     <div class="ts-brand-left">
       <svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">
         <path d="M 14 10 H 38 V 50 L 34 54 H 26 V 22 H 10 V 14 Z" fill="var(--trace)" />
         <circle cx="48" cy="16" r="6.2" fill="var(--accent)" />
       </svg>
-      <span>Built by <strong class="ts-brand-name">TongHub</strong> · <span id="ts-footer-proj">Auto Watermark Studio</span></span>
+      <span>Built by <strong class="ts-brand-name">TongHub</strong> · Auto Watermark Studio</span>
     </div>
-    <button id="ts-open-about" class="ts-ver-btn" type="button" title="Thông tin công cụ / About">v1.0.0</button>
+    <button id="ts-open-about" class="ts-ver-btn" type="button" title="Thông tin công cụ / About">v1.1.0</button>
   </footer>
 
   <dialog id="ts-about-dialog" class="ts-about-dialog" aria-label="Thông tin TongHub Auto Watermark Studio">
@@ -669,16 +618,16 @@
           </svg>
           <div>
             <div class="ts-brand-name" style="font-size:15px">TongHub</div>
-            <div style="font-size:12px;color:var(--muted)">Auto Watermark Studio · v1.0.0</div>
+            <div style="font-size:12px;color:var(--muted)">Auto Watermark Studio · v1.1.0</div>
           </div>
         </div>
         <button id="ts-close-about" class="ts-about-close" type="button" aria-label="Đóng">×</button>
       </div>
       <div class="ts-about-grid">
         <div class="ts-about-cell"><div class="ts-about-label">Engine</div><div class="ts-about-val">Canvas 2D + JS ZIP</div></div>
-        <div class="ts-about-cell"><div class="ts-about-label">Privacy</div><div class="ts-about-val">100% Offline</div></div>
-        <div class="ts-about-cell"><div class="ts-about-label">Emblem</div><div class="ts-about-val">Chamfer T (#F97316)</div></div>
-        <div class="ts-about-cell"><div class="ts-about-label">License</div><div class="ts-about-val">TongHub Standard</div></div>
+        <div class="ts-about-cell"><div class="ts-about-label">Custom WM</div><div class="ts-about-val">RemoveBG · Mono · Seal</div></div>
+        <div class="ts-about-cell"><div class="ts-about-label">Mode</div><div id="aboutModeVal" class="ts-about-val">Offline Local</div></div>
+        <div class="ts-about-cell"><div class="ts-about-label">License</div><div class="ts-about-val">MIT · TongHub</div></div>
       </div>
     </div>
   </dialog>
@@ -688,35 +637,31 @@
       "use strict";
 
       const BRAND = "TongHub";
-      const STORAGE_KEY = "tonghub_watermark_preset_v1";
-      const CHAMFER_T = [
-        [14, 10], [38, 10], [38, 50], [34, 54],
-        [26, 54], [26, 22], [10, 22], [10, 14]
-      ];
+      const STORAGE_KEY = "tonghub_watermark_preset_v11";
+      const LIB_KEY = "tonghub_wm_library_v1";
+      const MAX_LOCAL_LIB = 12;
+      const CHAMFER_T = [[14,10],[38,10],[38,50],[34,54],[26,54],[26,22],[10,22],[10,14]];
       const PALETTES = {
-        dark: {
-          bg: [9, 9, 11],
-          border: [39, 39, 42],
-          fg: [255, 255, 255],
-          muted: [161, 161, 170],
-          accent: [249, 115, 22],
-        },
-        light: {
-          bg: [250, 250, 250],
-          border: [228, 228, 231],
-          fg: [9, 9, 11],
-          muted: [82, 82, 91],
-          accent: [234, 88, 12],
-        },
+        dark: { bg:[9,9,11], border:[39,39,42], fg:[255,255,255], muted:[161,161,170], accent:[249,115,22], ring:"rgba(255,255,255,0.28)" },
+        light:{ bg:[250,250,250], border:[228,228,231], fg:[9,9,11], muted:[82,82,91], accent:[234,88,12], ring:"rgba(9,9,11,0.22)" },
       };
       const DEFAULT_CFG = {
+        wmSource: "default", // "default" | "custom"
+        wmRemoveBg: false,
+        wmBgMode: "auto",
+        wmBgTol: 38,
+        wmBgFeather: 12,
+        wmTrim: true,
+        wmMono: false,
+        wmShape: "none",
         style: "pill",
         pos: "bottom-left",
         theme: "auto",
         scale: 100,
         opacity: 90,
         margin: 2.8,
-        showSub: true,
+        showLabel: true,
+        brandText: "",
         subtitle: "© 2026 · All rights reserved",
         format: "image/jpeg",
         quality: 95,
@@ -726,15 +671,19 @@
 
       const state = {
         cfg: loadCfg(),
-        queue: [], // { id, name, w, h, img, thumbUrl, isDemo }
+        serverMode: false,
+        queue: [],
         activeIdx: 0,
         showOriginal: false,
-        lastDetect: { theme: "dark", lum: 0 },
+        wmLibrary: [], // { id, name, dataUrl?, serverPath?, serverName?, url? }
+        activeWm: null, // { id, name, img, dataUrl, serverPath, serverName }
+        wmProcCache: new Map(),
       };
 
       const $ = (id) => document.getElementById(id);
       const previewCanvas = $("previewCanvas");
       const dropZone = $("dropZone");
+      const wmDropBox = $("wmDropBox");
 
       function loadCfg() {
         try {
@@ -743,17 +692,24 @@
         } catch (_) {}
         return Object.assign({}, DEFAULT_CFG);
       }
-
       function saveCfg() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.cfg));
-        } catch (_) {}
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.cfg)); } catch (_) {}
+      }
+
+      function setStatus(msg, cls) {
+        const el = $("statusNote");
+        el.textContent = msg || "";
+        el.className = "status-note" + (cls ? " " + cls : "");
+      }
+      function setWmStatus(msg, cls) {
+        const el = $("wmStatus");
+        el.textContent = msg || "";
+        el.className = "mini-note" + (cls ? " " + cls : "");
       }
 
       function rgbaStr(rgb, a) {
         return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
       }
-
       function roundRectPath(ctx, x, y, w, h, r) {
         const rr = Math.min(r, w / 2, h / 2);
         ctx.beginPath();
@@ -764,36 +720,310 @@
         ctx.arcTo(x, y, x + w, y, rr);
         ctx.closePath();
       }
-
       function drawChamferT(ctx, ox, oy, size, fgColor, dotColor) {
         const k = size / 64;
         ctx.fillStyle = fgColor;
         ctx.beginPath();
         CHAMFER_T.forEach(([px, py], i) => {
-          const x = ox + px * k;
-          const y = oy + py * k;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+          const x = ox + px * k, y = oy + py * k;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         });
         ctx.closePath();
         ctx.fill();
-
         ctx.fillStyle = dotColor;
         ctx.beginPath();
         ctx.arc(ox + 48 * k, oy + 16 * k, 6.2 * k, 0, Math.PI * 2);
         ctx.fill();
       }
 
+      // ------------------------------------------------------------------
+      // Image-to-Watermark Processor (Exact parity with Python Pillow engine)
+      // ------------------------------------------------------------------
+      function sampleCornerBg(data, w, h) {
+        const rs = [], gs = [], bs = [];
+        const corners = [[0,0],[Math.max(0,w-3),0],[0,Math.max(0,h-3)],[Math.max(0,w-3),Math.max(0,h-3)]];
+        for (const [cx, cy] of corners) {
+          for (let y = cy; y < Math.min(h, cy + 3); y++) {
+            for (let x = cx; x < Math.min(w, cx + 3); x++) {
+              const i = (y * w + x) * 4;
+              if (data[i + 3] >= 20) { rs.push(data[i]); gs.push(data[i + 1]); bs.push(data[i + 2]); }
+            }
+          }
+        }
+        if (!rs.length) return [255, 255, 255];
+        rs.sort((a,b)=>a-b); gs.sort((a,b)=>a-b); bs.sort((a,b)=>a-b);
+        const m = rs.length >> 1;
+        return [rs[m], gs[m], bs[m]];
+      }
+
+      function removeBgFloodFill(canvas, bgMode, tol, feather) {
+        const w = canvas.width, h = canvas.height;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+
+        const perim = [];
+        for (let x = 0; x < w; x++) { perim.push([x, 0]); if (h > 1) perim.push([x, h - 1]); }
+        for (let y = 1; y < h - 1; y++) { perim.push([0, y]); if (w > 1) perim.push([w - 1, y]); }
+
+        if (bgMode === "auto" && perim.length) {
+          let trans = 0;
+          for (const [x, y] of perim) if (d[(y * w + x) * 4 + 3] < 20) trans++;
+          if (trans / perim.length > 0.25) return canvas;
+        }
+
+        let tr = 255, tg = 255, tb = 255;
+        if (bgMode === "black") { tr = 0; tg = 0; tb = 0; }
+        else if (bgMode === "auto") [tr, tg, tb] = sampleCornerBg(d, w, h);
+
+        const tolDist = Math.max(0, Math.min(100, tol)) * 2.55;
+        const featherDist = Math.max(0, Math.min(30, feather)) * 2.55;
+        const tolSq = tolDist * tolDist;
+
+        const mask = new Uint8Array(w * h);
+        const qx = new Int32Array(w * h);
+        const qy = new Int32Array(w * h);
+        let head = 0, tail = 0;
+
+        const isBg = (idx) => {
+          const i = idx * 4;
+          if (d[i + 3] < 16) return true;
+          const dr = d[i] - tr, dg = d[i + 1] - tg, db = d[i + 2] - tb;
+          return (dr * dr + dg * dg + db * db) <= tolSq;
+        };
+
+        for (const [x, y] of perim) {
+          const idx = y * w + x;
+          if (!mask[idx] && isBg(idx)) {
+            mask[idx] = 1;
+            qx[tail] = x; qy[tail] = y; tail++;
+          }
+        }
+        while (head < tail) {
+          const cx = qx[head], cy = qy[head]; head++;
+          if (cx > 0) { const ni = cy * w + cx - 1; if (!mask[ni] && isBg(ni)) { mask[ni] = 1; qx[tail] = cx - 1; qy[tail] = cy; tail++; } }
+          if (cx + 1 < w) { const ni = cy * w + cx + 1; if (!mask[ni] && isBg(ni)) { mask[ni] = 1; qx[tail] = cx + 1; qy[tail] = cy; tail++; } }
+          if (cy > 0) { const ni = (cy - 1) * w + cx; if (!mask[ni] && isBg(ni)) { mask[ni] = 1; qx[tail] = cx; qy[tail] = cy - 1; tail++; } }
+          if (cy + 1 < h) { const ni = (cy + 1) * w + cx; if (!mask[ni] && isBg(ni)) { mask[ni] = 1; qx[tail] = cx; qy[tail] = cy + 1; tail++; } }
+        }
+
+        for (let i = 0; i < w * h; i++) if (mask[i]) d[i * 4 + 3] = 0;
+
+        if (featherDist > 0.5) {
+          const band = new Uint8Array(w * h);
+          const ring1 = [];
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const idx = y * w + x;
+              if (mask[idx]) continue;
+              let adj = false;
+              for (let dy = -1; dy <= 1 && !adj; dy++) {
+                const ny = y + dy; if (ny < 0 || ny >= h) continue;
+                for (let dx = -1; dx <= 1; dx++) {
+                  const nx = x + dx; if (nx < 0 || nx >= w) continue;
+                  if (mask[ny * w + nx]) { adj = true; break; }
+                }
+              }
+              if (adj) { band[idx] = 1; ring1.push([x, y]); }
+            }
+          }
+          for (const [x, y] of ring1) {
+            for (let dy = -1; dy <= 1; dy++) {
+              const ny = y + dy; if (ny < 0 || ny >= h) continue;
+              for (let dx = -1; dx <= 1; dx++) {
+                const nx = x + dx; if (nx < 0 || nx >= w) continue;
+                const ni = ny * w + nx;
+                if (!mask[ni]) band[ni] = 1;
+              }
+            }
+          }
+          for (let idx = 0; idx < w * h; idx++) {
+            if (!band[idx]) continue;
+            const i = idx * 4;
+            if (d[i + 3] === 0) continue;
+            const dist = Math.hypot(d[i] - tr, d[i + 1] - tg, d[i + 2] - tb);
+            if (dist < tolDist + featherDist) {
+              const factor = Math.max(0, Math.min(1, (dist - tolDist) / featherDist));
+              d[i + 3] = Math.round(d[i + 3] * factor);
+            }
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+        return canvas;
+      }
+
+      function trimTransparent(canvas, thresh) {
+        const w = canvas.width, h = canvas.height;
+        const d = canvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+        let minX = w, minY = h, maxX = -1, maxY = -1;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            if (d[(y * w + x) * 4 + 3] > thresh) {
+              if (x < minX) minX = x; if (x > maxX) maxX = x;
+              if (y < minY) minY = y; if (y > maxY) maxY = y;
+            }
+          }
+        }
+        if (maxX < minX || maxY < minY) return canvas;
+        const cw = maxX - minX + 1, ch = maxY - minY + 1;
+        const out = document.createElement("canvas");
+        out.width = cw; out.height = ch;
+        out.getContext("2d").drawImage(canvas, minX, minY, cw, ch, 0, 0, cw, ch);
+        return out;
+      }
+
+      function applyShapeMask(canvas, shape, theme) {
+        if (shape !== "circle" && shape !== "rounded") return canvas;
+        const side = Math.min(canvas.width, canvas.height);
+        const sx = Math.floor((canvas.width - side) / 2);
+        const sy = Math.floor((canvas.height - side) / 2);
+        const out = document.createElement("canvas");
+        out.width = side; out.height = side;
+        const ctx = out.getContext("2d");
+        ctx.save();
+        if (shape === "circle") {
+          ctx.beginPath();
+          ctx.arc(side / 2, side / 2, side / 2 - 1, 0, Math.PI * 2);
+          ctx.closePath();
+        } else {
+          roundRectPath(ctx, 1, 1, side - 2, side - 2, side * 0.22);
+        }
+        ctx.clip();
+        ctx.drawImage(canvas, sx, sy, side, side, 0, 0, side, side);
+        ctx.restore();
+
+        // Subtle ring outline
+        const lw = Math.max(1.5, side / 96);
+        ctx.strokeStyle = PALETTES[theme].ring;
+        ctx.lineWidth = lw;
+        if (shape === "circle") {
+          ctx.beginPath();
+          ctx.arc(side / 2, side / 2, side / 2 - lw / 2 - 1, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          roundRectPath(ctx, lw / 2 + 1, lw / 2 + 1, side - lw - 2, side - lw - 2, Math.max(2, side * 0.22 - lw));
+          ctx.stroke();
+        }
+        return out;
+      }
+
+      function applyMonoStamp(canvas, theme) {
+        const w = canvas.width, h = canvas.height;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        const fg = PALETTES[theme].fg;
+
+        let minA = 255;
+        const lums = [];
+        const step = Math.max(1, Math.floor((w * h) / 4000));
+        let seen = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          const a = d[i + 3];
+          if (a < minA) minA = a;
+          if (a >= 40) {
+            if (seen % step === 0) lums.push(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+            seen++;
+          }
+        }
+
+        if (minA > 240) {
+          const [cr, cg, cb] = sampleCornerBg(d, w, h);
+          const cornerLum = 0.299 * cr + 0.587 * cg + 0.114 * cb;
+          for (let i = 0; i < d.length; i += 4) {
+            const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            d[i] = fg[0]; d[i + 1] = fg[1]; d[i + 2] = fg[2];
+            d[i + 3] = Math.min(255, Math.round(Math.abs(lum - cornerLum) * 1.45));
+          }
+        } else if (lums.length >= 16) {
+          lums.sort((a, b) => a - b);
+          const n = lums.length;
+          const p05 = lums[Math.max(0, Math.floor(n * 0.05))];
+          const med = lums[n >> 1];
+          const p95 = lums[Math.min(n - 1, Math.floor(n * 0.95))];
+          if ((p95 - p05) > 70) {
+            const ref = med >= 128 ? med : p95;
+            const denom = Math.max(32, med >= 128 ? (med - p05) : (p95 - med));
+            for (let i = 0; i < d.length; i += 4) {
+              const a = d[i + 3];
+              const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              const s = Math.max(0, Math.min(1, (ref - lum) / denom));
+              d[i] = fg[0]; d[i + 1] = fg[1]; d[i + 2] = fg[2];
+              d[i + 3] = Math.round(a * s);
+            }
+          } else {
+            for (let i = 0; i < d.length; i += 4) {
+              d[i] = fg[0]; d[i + 1] = fg[1]; d[i + 2] = fg[2];
+            }
+          }
+        } else {
+          for (let i = 0; i < d.length; i += 4) {
+            d[i] = fg[0]; d[i + 1] = fg[1]; d[i + 2] = fg[2];
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+        return canvas;
+      }
+
+      function getProcessedWatermark(theme) {
+        if (state.cfg.wmSource !== "custom" || !state.activeWm || !state.activeWm.img) return null;
+        const c = state.cfg;
+        const key = `${state.activeWm.id}|${theme}|${c.wmRemoveBg}|${c.wmBgMode}|${c.wmBgTol}|${c.wmBgFeather}|${c.wmTrim}|${c.wmMono}|${c.wmShape}`;
+        if (state.wmProcCache.has(key)) return state.wmProcCache.get(key);
+
+        const img = state.activeWm.img;
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        const maxDim = 512;
+        const ratio = Math.min(1, maxDim / Math.max(iw, ih));
+        let work = document.createElement("canvas");
+        work.width = Math.max(1, Math.round(iw * ratio));
+        work.height = Math.max(1, Math.round(ih * ratio));
+        work.getContext("2d").drawImage(img, 0, 0, work.width, work.height);
+
+        if (c.wmRemoveBg) work = removeBgFloodFill(work, c.wmBgMode, c.wmBgTol, c.wmBgFeather);
+        if (c.wmTrim) work = trimTransparent(work, 12);
+        if (c.wmShape === "circle" || c.wmShape === "rounded") work = applyShapeMask(work, c.wmShape, theme);
+        if (c.wmMono) work = applyMonoStamp(work, theme);
+
+        if (state.wmProcCache.size > 16) state.wmProcCache.clear();
+        state.wmProcCache.set(key, work);
+        return work;
+      }
+
+      function renderWmMiniPreview() {
+        const c = $("wmPreviewCanvas");
+        const hint = $("wmEmptyHint");
+        const theme = state.cfg.theme === "light" ? "light" : "dark";
+        const proc = getProcessedWatermark(theme);
+        if (!proc) {
+          c.classList.add("hidden");
+          hint.classList.remove("hidden");
+          return;
+        }
+        c.width = proc.width; c.height = proc.height;
+        c.getContext("2d").drawImage(proc, 0, 0);
+        c.classList.remove("hidden");
+        hint.classList.add("hidden");
+      }
+
+      function fitSize(sw, sh, maxW, maxH) {
+        if (sw <= 0 || sh <= 0) return [1, 1];
+        const r = Math.min(maxW / sw, maxH / sh);
+        return [Math.max(1, sw * r), Math.max(1, sh * r)];
+      }
+
+      // ------------------------------------------------------------------
+      // Main Preview & Export Rendering
+      // ------------------------------------------------------------------
       function measureLuminance(srcCanvas, x, y, w, h) {
         const sx = Math.max(0, Math.min(srcCanvas.width - 1, Math.floor(x)));
         const sy = Math.max(0, Math.min(srcCanvas.height - 1, Math.floor(y)));
         const sw = Math.max(1, Math.min(srcCanvas.width - sx, Math.floor(w)));
         const sh = Math.max(1, Math.min(srcCanvas.height - sy, Math.floor(h)));
-        const ctx = srcCanvas.getContext("2d", { willReadFrequently: true });
-        const data = ctx.getImageData(sx, sy, sw, sh).data;
+        const data = srcCanvas.getContext("2d", { willReadFrequently: true }).getImageData(sx, sy, sw, sh).data;
         const step = Math.max(4, Math.floor(data.length / 4 / 2000) * 4);
-        let sum = 0;
-        let count = 0;
+        let sum = 0, count = 0;
         for (let i = 0; i < data.length; i += step) {
           sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
           count++;
@@ -801,45 +1031,65 @@
         return count > 0 ? sum / count : 0;
       }
 
-      function buildBadgeMetrics(ctx, badgeStyle, u, subtitle) {
-        const hasSub = Boolean(subtitle && subtitle.trim());
+      function resolveLabels() {
+        const c = state.cfg;
+        if (!c.showLabel) return { title: "", subtitle: "" };
+        if (c.wmSource === "custom" && state.activeWm) {
+          return { title: (c.brandText || "").trim(), subtitle: (c.subtitle || "").trim() };
+        }
+        return {
+          title: (c.brandText || "").trim() || BRAND,
+          subtitle: (c.subtitle || "").trim(),
+        };
+      }
+
+      function buildBadgeMetrics(ctx, badgeStyle, u, title, subtitle, customWm) {
+        const hasTitle = Boolean(title);
+        const hasSub = Boolean(subtitle);
+        const isImgOnly = Boolean(customWm) && !hasTitle && !hasSub;
         const fontFamily = "'Be Vietnam Pro', 'Inter', 'Segoe UI', system-ui, sans-serif";
+
+        if (isImgOnly) {
+          let emW, emH, padX, padY;
+          if (badgeStyle === "lockup") {
+            [emW, emH] = fitSize(customWm.width, customWm.height, 96 * u, 96 * u);
+            padX = 14 * u; padY = 14 * u;
+          } else if (badgeStyle === "pill") {
+            [emW, emH] = fitSize(customWm.width, customWm.height, 136 * u, 44 * u);
+            padX = 14 * u; padY = 9 * u;
+          } else {
+            [emW, emH] = fitSize(customWm.width, customWm.height, 148 * u, 62 * u);
+            padX = 4 * u; padY = 4 * u;
+          }
+          return { isImgOnly: true, w: emW + padX * 2, h: emH + padY * 2, emW, emH, padX, padY };
+        }
+
         if (badgeStyle === "lockup") {
-          const em = 46 * u;
+          const emTarget = 46 * u;
+          const [emW, emH] = customWm ? fitSize(customWm.width, customWm.height, emTarget * 2.2, emTarget) : [emTarget, emTarget];
           const fBrand = `700 ${16 * u}px ${fontFamily}`;
           const fSub = `400 ${8.5 * u}px ${fontFamily}`;
-          ctx.font = fBrand;
-          const bw = ctx.measureText(BRAND).width;
-          const bh = 16 * u;
-          ctx.font = fSub;
-          const sw = hasSub ? ctx.measureText(subtitle).width : 0;
-          const sh = hasSub ? 9 * u : 0;
-          const padX = 18 * u;
-          const padY = 12 * u;
-          const gapEm = 6 * u;
-          const gapSub = hasSub ? 4 * u : 0;
-          const w = Math.max(em, bw, sw) + padX * 2;
-          const h = padY * 2 + em + gapEm + bh + (hasSub ? gapSub + sh : 0);
-          return { w, h, em, fBrand, fSub, bw, bh, sw, sh, padX, padY, gapEm, gapSub, hasSub };
+          ctx.font = fBrand; const bw = hasTitle ? ctx.measureText(title).width : 0; const bh = hasTitle ? 16 * u : 0;
+          ctx.font = fSub; const sw = hasSub ? ctx.measureText(subtitle).width : 0; const sh = hasSub ? 9 * u : 0;
+          const padX = 18 * u, padY = 12 * u;
+          const gapEm = (hasTitle || hasSub) ? 6 * u : 0;
+          const gapSub = (hasTitle && hasSub) ? 4 * u : 0;
+          return { isImgOnly: false, w: Math.max(emW, bw, sw) + padX * 2, h: padY * 2 + emH + gapEm + bh + gapSub + sh, emW, emH, fBrand, fSub, bw, bh, sw, sh, padX, padY, gapEm, gapSub, hasTitle, hasSub };
         }
-        const em = (hasSub ? 32 : 28) * u;
-        const fBrand = `700 ${(hasSub ? 15.5 : 16) * u}px ${fontFamily}`;
-        const fSub = `400 ${8.8 * u}px ${fontFamily}`;
-        ctx.font = fBrand;
-        const bw = ctx.measureText(BRAND).width;
-        const bh = (hasSub ? 15.5 : 16) * u;
-        ctx.font = fSub;
-        const sw = hasSub ? ctx.measureText(subtitle).width : 0;
-        const sh = hasSub ? 9.5 * u : 0;
-        const textGap = hasSub ? 3 * u : 0;
-        const textH = bh + textGap + (hasSub ? sh : 0);
+
+        const emTarget = (hasTitle && hasSub ? 32 : 28) * u;
+        const [emW, emH] = customWm ? fitSize(customWm.width, customWm.height, emTarget * 2.4, emTarget) : [emTarget, emTarget];
+        const fBrand = `700 ${(hasTitle && hasSub ? 15.5 : 16) * u}px ${fontFamily}`;
+        const fSub = `400 ${(hasTitle && hasSub ? 8.8 : 10) * u}px ${fontFamily}`;
+        ctx.font = fBrand; const bw = hasTitle ? ctx.measureText(title).width : 0; const bh = hasTitle ? (hasSub ? 15.5 : 16) * u : 0;
+        ctx.font = fSub; const sw = hasSub ? ctx.measureText(subtitle).width : 0; const sh = hasSub ? (hasTitle ? 9.5 : 10.5) * u : 0;
+        const textGap = (hasTitle && hasSub) ? 3 * u : 0;
+        const textH = bh + textGap + sh;
         const padL = (badgeStyle === "pill" ? 10 : 6) * u;
         const padR = (badgeStyle === "pill" ? 16 : 8) * u;
         const padY = (badgeStyle === "pill" ? 8 : 6) * u;
         const gap = (badgeStyle === "pill" ? 8 : 7) * u;
-        const w = padL + em + gap + Math.max(bw, sw) + padR;
-        const h = Math.max(em, textH) + padY * 2;
-        return { w, h, em, fBrand, fSub, bw, bh, sw, sh, textGap, textH, padL, padR, padY, gap, hasSub };
+        return { isImgOnly: false, w: padL + emW + gap + Math.max(bw, sw) + padR, h: Math.max(emH, textH) + padY * 2, emW, emH, fBrand, fSub, bw, bh, sw, sh, textGap, textH, padL, padR, padY, gap, hasTitle, hasSub };
       }
 
       function computePos(imgW, imgH, lw, lh, pos, marginPx) {
@@ -852,32 +1102,44 @@
         return [marginPx, Math.max(0, imgH - lh - marginPx)];
       }
 
-      function drawTiled(ctx, w, h, theme, u, alpha) {
+      function drawTiled(ctx, w, h, theme, u, alpha, title, customWm) {
         const pal = PALETTES[theme];
-        const fontFamily = "'Be Vietnam Pro', 'Inter', 'Segoe UI', system-ui, sans-serif";
+        const hasTitle = Boolean(title);
         ctx.save();
         ctx.translate(w / 2, h / 2);
         ctx.rotate(-Math.PI / 6);
         const diag = Math.hypot(w, h) * 1.3;
-        const em = 24 * u;
-        const fontSize = 13.5 * u;
-        ctx.font = `700 ${fontSize}px ${fontFamily}`;
-        ctx.textBaseline = "middle";
-        const bw = ctx.measureText(BRAND).width;
-        const gap = 6 * u;
-        const stampW = em + gap + bw;
+        ctx.globalAlpha = Math.max(0.03, Math.min(1, alpha));
+        const fg = rgbaStr(pal.fg, 1);
+        const dot = rgbaStr(pal.accent, 1);
+
+        let stampW, stampH, emW = 0, emH = 0, gap = 6 * u;
+        if (customWm && !hasTitle) {
+          [emW, emH] = fitSize(customWm.width, customWm.height, 84 * u, 36 * u);
+          stampW = emW; stampH = emH;
+        } else {
+          const emT = 24 * u;
+          [emW, emH] = customWm ? fitSize(customWm.width, customWm.height, emT * 2.4, emT) : [emT, emT];
+          ctx.font = `700 ${13.5 * u}px 'Be Vietnam Pro', 'Inter', system-ui, sans-serif`;
+          ctx.textBaseline = "middle";
+          const bw = ctx.measureText(title || BRAND).width;
+          stampW = emW + gap + bw; stampH = Math.max(emH, 16 * u);
+        }
         const stepX = Math.max(stampW * 1.75, 110 * u);
-        const stepY = Math.max(em * 3.1, 92 * u);
-        const fg = rgbaStr(pal.fg, alpha);
-        const dot = rgbaStr(pal.accent, alpha);
+        const stepY = Math.max(stampH * 3.1, 92 * u);
 
         let row = 0;
         for (let y = -diag / 2; y < diag / 2 + stepY; y += stepY) {
           const offset = (row % 2 === 1) ? stepX / 2 : 0;
           for (let x = -diag / 2 - stepX + offset; x < diag / 2 + stepX; x += stepX) {
-            drawChamferT(ctx, x, y - em / 2, em, fg, dot);
-            ctx.fillStyle = fg;
-            ctx.fillText(BRAND, x + em + gap, y + 0.5 * u);
+            if (customWm && !hasTitle) {
+              ctx.drawImage(customWm, x, y - emH / 2, emW, emH);
+            } else {
+              if (customWm) ctx.drawImage(customWm, x, y - emH / 2, emW, emH);
+              else drawChamferT(ctx, x, y - emH / 2, emH, fg, dot);
+              ctx.fillStyle = fg;
+              ctx.fillText(title || BRAND, x + emW + gap, y + 0.5 * u);
+            }
           }
           row++;
         }
@@ -888,42 +1150,45 @@
         const w = img.naturalWidth || img.width;
         const h = img.naturalHeight || img.height;
         const out = document.createElement("canvas");
-        out.width = w;
-        out.height = h;
+        out.width = w; out.height = h;
         const ctx = out.getContext("2d");
         ctx.drawImage(img, 0, 0, w, h);
 
         const shortEdge = Math.min(w, h);
-        const scaleMult = cfg.scale / 100;
         const effOpacity = cfg.opacity / 100;
-        const uBase = Math.max(0.35, shortEdge / 576) * scaleMult;
+        const uBase = Math.max(0.35, shortEdge / 576) * (cfg.scale / 100);
         const marginPx = Math.max(4, shortEdge * (cfg.margin / 100));
-        const subtitle = cfg.showSub ? cfg.subtitle : "";
+        const { title, subtitle } = resolveLabels();
 
         if (cfg.style === "tiled") {
           const lum = measureLuminance(out, 0, 0, w, h);
           const resolved = cfg.theme === "auto" ? (lum >= 145 ? "light" : "dark") : cfg.theme;
-          drawTiled(ctx, w, h, resolved, uBase, Math.max(0.05, Math.min(1, effOpacity)));
+          const wm = getProcessedWatermark(resolved);
+          drawTiled(ctx, w, h, resolved, uBase, Math.max(0.05, Math.min(1, effOpacity)), title, wm);
           return { canvas: out, theme: resolved, lum };
         }
 
         const badgeStyle = cfg.style === "both" ? "pill" : cfg.style;
+        const probeTheme = cfg.theme === "auto" ? "dark" : cfg.theme;
+        const probeWm = getProcessedWatermark(probeTheme);
         let u = uBase;
-        let m = buildBadgeMetrics(ctx, badgeStyle, u, subtitle);
+        let m = buildBadgeMetrics(ctx, badgeStyle, u, title, subtitle, probeWm);
         if (m.w > w * 0.65 && w > 80) {
-          u = u * ((w * 0.65) / m.w);
-          m = buildBadgeMetrics(ctx, badgeStyle, u, subtitle);
+          u *= (w * 0.65) / m.w;
+          m = buildBadgeMetrics(ctx, badgeStyle, u, title, subtitle, probeWm);
         }
         const [bx, by] = computePos(w, h, m.w, m.h, cfg.pos, marginPx);
         const lum = measureLuminance(out, bx, by, m.w, m.h);
         const threshold = (badgeStyle === "pill" || badgeStyle === "lockup") ? 175 : 145;
         const resolved = cfg.theme === "auto" ? (lum >= threshold ? "light" : "dark") : cfg.theme;
+        const wm = resolved === probeTheme ? probeWm : getProcessedWatermark(resolved);
         const pal = PALETTES[resolved];
 
         if (cfg.style === "both") {
           const tLum = measureLuminance(out, 0, 0, w, h);
           const tTheme = cfg.theme === "auto" ? (tLum >= 145 ? "light" : "dark") : resolved;
-          drawTiled(ctx, w, h, tTheme, uBase, Math.min(effOpacity * 0.22, 0.20));
+          const tWm = getProcessedWatermark(tTheme);
+          drawTiled(ctx, w, h, tTheme, uBase, Math.min(effOpacity * 0.22, 0.20), title, tWm);
         }
 
         ctx.save();
@@ -932,10 +1197,8 @@
         ctx.shadowOffsetY = Math.max(1, 2.5 * u);
 
         if (badgeStyle === "pill" || badgeStyle === "lockup") {
-          const radius = badgeStyle === "pill" ? m.h / 2 : 14 * u;
-          roundRectPath(ctx, bx, by, m.w, m.h, radius);
-          const bgA = (resolved === "light" ? 0.80 : 0.70) * effOpacity;
-          ctx.fillStyle = rgbaStr(pal.bg, bgA);
+          roundRectPath(ctx, bx, by, m.w, m.h, badgeStyle === "pill" ? m.h / 2 : 14 * u);
+          ctx.fillStyle = rgbaStr(pal.bg, (resolved === "light" ? 0.80 : 0.70) * effOpacity);
           ctx.fill();
           ctx.shadowColor = "transparent";
           ctx.lineWidth = Math.max(1, u);
@@ -947,103 +1210,54 @@
         const dotCol = rgbaStr(pal.accent, effOpacity);
         const subCol = rgbaStr(badgeStyle === "minimal" ? pal.fg : pal.muted, effOpacity * (badgeStyle === "minimal" ? 0.92 : 0.88));
 
-        if (badgeStyle === "lockup") {
-          drawChamferT(ctx, bx + (m.w - m.em) / 2, by + m.padY, m.em, fgCol, dotCol);
-          ctx.textAlign = "center";
-          ctx.textBaseline = "top";
-          ctx.fillStyle = fgCol;
-          ctx.font = m.fBrand;
-          ctx.fillText(BRAND, bx + m.w / 2, by + m.padY + m.em + m.gapEm);
-          if (m.hasSub) {
-            ctx.fillStyle = subCol;
-            ctx.font = m.fSub;
-            ctx.fillText(subtitle, bx + m.w / 2, by + m.padY + m.em + m.gapEm + m.bh + m.gapSub);
-          }
+        if (m.isImgOnly && wm) {
+          ctx.globalAlpha = effOpacity;
+          ctx.drawImage(wm, bx + (m.w - m.emW) / 2, by + (m.h - m.emH) / 2, m.emW, m.emH);
+        } else if (badgeStyle === "lockup") {
+          const ex = bx + (m.w - m.emW) / 2, ey = by + m.padY;
+          if (wm) { ctx.globalAlpha = effOpacity; ctx.drawImage(wm, ex, ey, m.emW, m.emH); ctx.globalAlpha = 1; }
+          else drawChamferT(ctx, ex, ey, m.emH, fgCol, dotCol);
+          ctx.textAlign = "center"; ctx.textBaseline = "top";
+          let cy = ey + m.emH + m.gapEm;
+          if (m.hasTitle) { ctx.fillStyle = fgCol; ctx.font = m.fBrand; ctx.fillText(title, bx + m.w / 2, cy); cy += m.bh + m.gapSub; }
+          if (m.hasSub) { ctx.fillStyle = subCol; ctx.font = m.fSub; ctx.fillText(subtitle, bx + m.w / 2, cy); }
         } else {
-          drawChamferT(ctx, bx + m.padL, by + (m.h - m.em) / 2, m.em, fgCol, dotCol);
-          const tx = bx + m.padL + m.em + m.gap;
-          const ty = by + (m.h - m.textH) / 2;
-          ctx.textAlign = "left";
-          ctx.textBaseline = "top";
-          ctx.fillStyle = fgCol;
-          ctx.font = m.fBrand;
-          ctx.fillText(BRAND, tx, ty);
-          if (m.hasSub) {
-            ctx.fillStyle = subCol;
-            ctx.font = m.fSub;
-            ctx.fillText(subtitle, tx, ty + m.bh + m.textGap);
-          }
+          const ey = by + (m.h - m.emH) / 2;
+          if (wm) { ctx.globalAlpha = effOpacity; ctx.drawImage(wm, bx + m.padL, ey, m.emW, m.emH); ctx.globalAlpha = 1; }
+          else drawChamferT(ctx, bx + m.padL, ey, m.emH, fgCol, dotCol);
+          const tx = bx + m.padL + m.emW + m.gap;
+          let ty = by + (m.h - m.textH) / 2;
+          ctx.textAlign = "left"; ctx.textBaseline = "top";
+          if (m.hasTitle) { ctx.fillStyle = fgCol; ctx.font = m.fBrand; ctx.fillText(title, tx, ty); ty += m.bh + m.textGap; }
+          if (m.hasSub) { ctx.fillStyle = subCol; ctx.font = m.fSub; ctx.fillText(subtitle, tx, ty); }
         }
         ctx.restore();
-
         return { canvas: out, theme: resolved, lum };
       }
 
       function createDemoImage() {
         return new Promise((resolve) => {
           const c = document.createElement("canvas");
-          c.width = 1200;
-          c.height = 800;
+          c.width = 1200; c.height = 800;
           const ctx = c.getContext("2d");
-
-          // Split dark-left / light-right desk scene to demonstrate auto-contrast
-          const gradDark = ctx.createLinearGradient(0, 0, 600, 800);
-          gradDark.addColorStop(0, "#141417");
-          gradDark.addColorStop(1, "#09090b");
-          ctx.fillStyle = gradDark;
-          ctx.fillRect(0, 0, 600, 800);
-
-          const gradLight = ctx.createLinearGradient(600, 0, 1200, 800);
-          gradLight.addColorStop(0, "#f4f4f5");
-          gradLight.addColorStop(1, "#e4e4e7");
-          ctx.fillStyle = gradLight;
-          ctx.fillRect(600, 0, 600, 800);
-
-          // Subtle architectural grid
-          ctx.strokeStyle = "rgba(128,128,128,0.12)";
-          ctx.lineWidth = 1;
-          for (let x = 0; x < 1200; x += 60) {
-            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 800); ctx.stroke();
-          }
-          for (let y = 0; y < 800; y += 60) {
-            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1200, y); ctx.stroke();
-          }
-
-          // Hardware enclosure silhouette centered on split
-          roundRectPath(ctx, 410, 220, 380, 320, 28);
-          ctx.fillStyle = "#e8e1d3";
-          ctx.fill();
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = "rgba(0,0,0,0.18)";
-          ctx.stroke();
-
-          roundRectPath(ctx, 452, 260, 296, 186, 14);
-          ctx.fillStyle = "#0b0f14";
-          ctx.fill();
-
-          ctx.fillStyle = "#f97316";
-          ctx.fillRect(480, 292, 54, 6);
-          ctx.fillStyle = "#fafafa";
-          ctx.font = "600 42px system-ui, sans-serif";
-          ctx.fillText("TongHub", 480, 355);
-          ctx.fillStyle = "#a1a1aa";
-          ctx.font = "500 18px monospace";
-          ctx.fillText("AUTO WATERMARK DEMO", 480, 396);
-
-          // 3 Tactile buttons
-          ["#dc2626", "#14b8a6", "#f59e0b"].forEach((col, i) => {
-            roundRectPath(ctx, 466 + i * 48, 470, 34, 34, 8);
-            ctx.fillStyle = col;
-            ctx.fill();
-          });
-
-          // Labels
-          ctx.fillStyle = "rgba(255,255,255,0.45)";
-          ctx.font = "600 16px monospace";
-          ctx.fillText("DARK ZONE  ·  L ≈ 18", 48, 60);
-          ctx.fillStyle = "rgba(9,9,11,0.5)";
-          ctx.fillText("LIGHT ZONE  ·  L ≈ 238", 920, 60);
-
+          const gd = ctx.createLinearGradient(0, 0, 600, 800);
+          gd.addColorStop(0, "#141417"); gd.addColorStop(1, "#09090b");
+          ctx.fillStyle = gd; ctx.fillRect(0, 0, 600, 800);
+          const gl = ctx.createLinearGradient(600, 0, 1200, 800);
+          gl.addColorStop(0, "#f4f4f5"); gl.addColorStop(1, "#e4e4e7");
+          ctx.fillStyle = gl; ctx.fillRect(600, 0, 600, 800);
+          ctx.strokeStyle = "rgba(128,128,128,0.12)"; ctx.lineWidth = 1;
+          for (let x = 0; x < 1200; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 800); ctx.stroke(); }
+          for (let y = 0; y < 800; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1200, y); ctx.stroke(); }
+          roundRectPath(ctx, 410, 220, 380, 320, 28); ctx.fillStyle = "#e8e1d3"; ctx.fill();
+          ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,0.18)"; ctx.stroke();
+          roundRectPath(ctx, 452, 260, 296, 186, 14); ctx.fillStyle = "#0b0f14"; ctx.fill();
+          ctx.fillStyle = "#f97316"; ctx.fillRect(480, 292, 54, 6);
+          ctx.fillStyle = "#fafafa"; ctx.font = "600 42px system-ui, sans-serif"; ctx.fillText("TongHub", 480, 355);
+          ctx.fillStyle = "#a1a1aa"; ctx.font = "500 18px monospace"; ctx.fillText("STUDIO v1.1.0 DEMO", 480, 396);
+          ["#dc2626","#14b8a6","#f59e0b"].forEach((col,i)=>{ roundRectPath(ctx,466+i*48,470,34,34,8); ctx.fillStyle=col; ctx.fill(); });
+          ctx.fillStyle = "rgba(255,255,255,0.45)"; ctx.font = "600 16px monospace"; ctx.fillText("DARK ZONE  ·  L ≈ 18", 48, 60);
+          ctx.fillStyle = "rgba(9,9,11,0.5)"; ctx.fillText("LIGHT ZONE  ·  L ≈ 238", 920, 60);
           const url = c.toDataURL("image/png");
           const img = new Image();
           img.onload = () => resolve({ id: "demo", name: "demo-preview.png", w: c.width, h: c.height, img, thumbUrl: url, isDemo: true });
@@ -1051,71 +1265,279 @@
         });
       }
 
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, (ch) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[ch]));
+      }
+
       function renderPreview() {
+        renderWmMiniPreview();
         const item = state.queue[state.activeIdx];
         if (!item) return;
         $("metaName").innerHTML = `<strong>${escapeHtml(item.name)}</strong>`;
         $("metaSize").textContent = `${item.w} × ${item.h}`;
         $("compareBadge").classList.toggle("show", state.showOriginal);
-
         if (state.showOriginal) {
-          previewCanvas.width = item.w;
-          previewCanvas.height = item.h;
-          const ctx = previewCanvas.getContext("2d");
-          ctx.clearRect(0, 0, item.w, item.h);
-          ctx.drawImage(item.img, 0, 0, item.w, item.h);
+          previewCanvas.width = item.w; previewCanvas.height = item.h;
+          previewCanvas.getContext("2d").drawImage(item.img, 0, 0, item.w, item.h);
           return;
         }
-
         const { canvas, theme, lum } = renderWatermarkedCanvas(item.img, state.cfg);
-        state.lastDetect = { theme, lum };
-        previewCanvas.width = canvas.width;
-        previewCanvas.height = canvas.height;
-        const pCtx = previewCanvas.getContext("2d");
-        pCtx.drawImage(canvas, 0, 0);
-
-        const labelTheme = theme === "light" ? "Light" : "Dark";
-        const detectText = state.cfg.theme === "auto"
-          ? `Auto → ${labelTheme} (L=${Math.round(lum)})`
-          : `Forced ${labelTheme} (L=${Math.round(lum)})`;
-        $("metaDetect").textContent = detectText;
-        $("themeDetectVal").textContent = state.cfg.theme === "auto" ? `${labelTheme} (L=${Math.round(lum)})` : labelTheme;
+        previewCanvas.width = canvas.width; previewCanvas.height = canvas.height;
+        previewCanvas.getContext("2d").drawImage(canvas, 0, 0);
+        const label = theme === "light" ? "Light" : "Dark";
+        $("metaDetect").textContent = state.cfg.theme === "auto" ? `Auto → ${label} (L=${Math.round(lum)})` : `Forced ${label} (L=${Math.round(lum)})`;
+        $("themeDetectVal").textContent = state.cfg.theme === "auto" ? `${label} (L=${Math.round(lum)})` : label;
       }
 
-      function escapeHtml(s) {
-        return String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+      // ------------------------------------------------------------------
+      // Watermark Library (Local Server /watermarks/ or localStorage)
+      // ------------------------------------------------------------------
+      async function loadImageFromSrc(src, crossOrigin) {
+        return new Promise((resolve, reject) => {
+          const im = new Image();
+          if (crossOrigin) im.crossOrigin = "anonymous";
+          im.onload = () => resolve(im);
+          im.onerror = () => reject(new Error("Không giải mã được ảnh."));
+          im.src = src;
+        });
       }
 
+      function blobToDataUrl(blob) {
+        return new Promise((resolve, reject) => {
+          const fr = new FileReader();
+          fr.onload = () => resolve(fr.result);
+          fr.onerror = () => reject(new Error("Lỗi đọc dữ liệu ảnh."));
+          fr.readAsDataURL(blob);
+        });
+      }
+
+      function resizeToPngDataUrl(img, maxSide) {
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        const r = Math.min(1, maxSide / Math.max(iw, ih));
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(iw * r));
+        c.height = Math.max(1, Math.round(ih * r));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        return c.toDataURL("image/png");
+      }
+
+      function loadLocalLibrary() {
+        try {
+          const raw = localStorage.getItem(LIB_KEY);
+          if (raw) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) state.wmLibrary = arr.slice(0, MAX_LOCAL_LIB);
+          }
+        } catch (_) {}
+      }
+
+      function saveLocalLibrary() {
+        try {
+          localStorage.setItem(LIB_KEY, JSON.stringify(state.wmLibrary.slice(0, MAX_LOCAL_LIB)));
+        } catch (_) {
+          setWmStatus("Bộ nhớ localStorage đầy — hãy xoá bớt watermark cũ.", "err");
+        }
+      }
+
+      async function refreshLibrary() {
+        if (state.serverMode) {
+          try {
+            const res = await fetch("/api/watermarks");
+            if (res.ok) {
+              const data = await res.json();
+              state.wmLibrary = (data.items || []).map((it) => ({
+                id: "srv_" + it.name,
+                name: it.name,
+                url: it.url,
+                serverPath: it.path,
+                serverName: it.name,
+              }));
+            }
+          } catch (_) {}
+        } else {
+          loadLocalLibrary();
+        }
+        renderWmLibrary();
+      }
+
+      function renderWmLibrary() {
+        const strip = $("wmLibStrip");
+        strip.innerHTML = "";
+
+        // Always put TongHub default card first
+        const def = document.createElement("div");
+        def.className = "thumb-item wm-lib" + (state.cfg.wmSource === "default" ? " active" : "");
+        def.title = "TongHub (Chamfer T mặc định)";
+        def.innerHTML = `<svg width="26" height="26" viewBox="0 0 64 64"><path d="M 14 10 H 38 V 50 L 34 54 H 26 V 22 H 10 V 14 Z" fill="var(--trace)"/><circle cx="48" cy="16" r="6.2" fill="var(--accent)"/></svg><span>TongHub</span>`;
+        def.addEventListener("click", () => {
+          state.cfg.wmSource = "default";
+          state.cfg.showLabel = true;
+          if (!state.cfg.subtitle) state.cfg.subtitle = "© 2026 · All rights reserved";
+          syncControlsFromCfg(); saveCfg(); renderWmLibrary(); renderPreview();
+        });
+        strip.appendChild(def);
+
+        state.wmLibrary.forEach((item) => {
+          const el = document.createElement("div");
+          const isActive = state.cfg.wmSource === "custom" && state.activeWm && state.activeWm.id === item.id;
+          el.className = "thumb-item wm-lib checker" + (isActive ? " active" : "");
+          el.title = item.name;
+          const im = document.createElement("img");
+          im.src = item.url || item.dataUrl;
+          im.alt = item.name;
+          el.appendChild(im);
+          el.addEventListener("click", async () => {
+            try {
+              const loaded = await loadImageFromSrc(item.url || item.dataUrl, false);
+              state.activeWm = {
+                id: item.id,
+                name: item.name,
+                img: loaded,
+                dataUrl: item.dataUrl || null,
+                serverPath: item.serverPath || null,
+                serverName: item.serverName || null,
+              };
+              state.cfg.wmSource = "custom";
+              state.cfg.showLabel = false;
+              syncControlsFromCfg(); saveCfg(); renderWmLibrary(); renderPreview();
+              setWmStatus(`Đang dùng: ${item.name}`, "ok");
+            } catch (err) {
+              setWmStatus("Không mở được watermark đã lưu.", "err");
+            }
+          });
+          const rm = document.createElement("button");
+          rm.type = "button"; rm.className = "thumb-rm"; rm.textContent = "×";
+          rm.title = "Xoá khỏi thư viện";
+          rm.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            if (state.serverMode && item.serverName) {
+              await fetch(`/api/watermarks/${encodeURIComponent(item.serverName)}`, { method: "DELETE" });
+              await refreshLibrary();
+            } else {
+              state.wmLibrary = state.wmLibrary.filter((x) => x.id !== item.id);
+              saveLocalLibrary(); renderWmLibrary();
+            }
+          });
+          el.appendChild(rm);
+          strip.appendChild(el);
+        });
+      }
+
+      async function setActiveCustomWatermark(img, name, existingDataUrl) {
+        const dataUrl = existingDataUrl || resizeToPngDataUrl(img, 512);
+        state.activeWm = {
+          id: `wm_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          name: name || "custom-watermark.png",
+          img,
+          dataUrl,
+          serverPath: null,
+          serverName: null,
+        };
+        state.cfg.wmSource = "custom";
+        state.cfg.showLabel = false; // Default image-only for custom watermark
+        syncControlsFromCfg(); saveCfg(); renderWmLibrary(); renderPreview();
+        setWmStatus(`Đã nạp watermark: ${state.activeWm.name}`, "ok");
+      }
+
+      async function handleWatermarkBlob(blob, name) {
+        const dataUrl = await blobToDataUrl(blob);
+        const img = await loadImageFromSrc(dataUrl, false);
+        await setActiveCustomWatermark(img, name || "clipboard-wm.png", dataUrl);
+      }
+
+      async function saveCurrentWmToLibrary() {
+        if (!state.activeWm || !state.activeWm.img) {
+          setWmStatus("Chưa có ảnh watermark tùy chỉnh để lưu.", "err");
+          return null;
+        }
+        const dataUrl = state.activeWm.dataUrl || resizeToPngDataUrl(state.activeWm.img, 512);
+        if (state.serverMode) {
+          const res = await fetch("/api/watermarks", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: state.activeWm.name, data_url: dataUrl }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Lưu watermark thất bại");
+          state.activeWm.serverPath = data.path;
+          state.activeWm.serverName = data.name;
+          state.activeWm.id = "srv_" + data.name;
+          await refreshLibrary();
+          setWmStatus(`Đã lưu vào watermarks\\${data.name}`, "ok");
+          return data.path;
+        } else {
+          const item = {
+            id: state.activeWm.id,
+            name: state.activeWm.name,
+            dataUrl: resizeToPngDataUrl(state.activeWm.img, 512),
+          };
+          state.wmLibrary = [item, ...state.wmLibrary.filter((x) => x.id !== item.id)].slice(0, MAX_LOCAL_LIB);
+          saveLocalLibrary(); renderWmLibrary();
+          setWmStatus("Đã lưu vào thư viện trình duyệt (localStorage).", "ok");
+          return "";
+        }
+      }
+
+      async function fetchWatermarkFromUrl() {
+        const url = $("wmUrlInput").value.trim();
+        if (!url) { setWmStatus("Hãy dán URL ảnh (https://...)", "err"); return; }
+        setWmStatus("Đang tải ảnh từ URL...");
+        if (state.serverMode) {
+          try {
+            const res = await fetch(`/api/fetch-image?url=${encodeURIComponent(url)}`);
+            if (!res.ok) {
+              const err = await res.json().catch(() => ({}));
+              throw new Error(err.error || `HTTP ${res.status}`);
+            }
+            const suggested = res.headers.get("X-Suggested-Name") || "web-watermark.png";
+            const blob = await res.blob();
+            await handleWatermarkBlob(blob, suggested);
+            return;
+          } catch (err) {
+            setWmStatus(`Không tải được URL: ${err.message}`, "err");
+            return;
+          }
+        }
+        // Offline direct CORS attempt
+        try {
+          const res = await fetch(url, { mode: "cors" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const blob = await res.blob();
+          if (!blob.type.startsWith("image/")) throw new Error("URL không phải ảnh.");
+          const fname = url.split("/").pop().split("?")[0] || "web-watermark.png";
+          await handleWatermarkBlob(blob, fname);
+        } catch (err) {
+          setWmStatus("Trang web chặn CORS. Hãy chuột phải vào ảnh → Copy Image → bấm 'Dán Clipboard' (hoặc chạy Open_Studio.bat để bật Local Server).", "err");
+        }
+      }
+
+      // ------------------------------------------------------------------
+      // Target Photo Queue
+      // ------------------------------------------------------------------
       function renderFilmstrip() {
         const strip = $("filmstrip");
         strip.innerHTML = "";
         const realCount = state.queue.filter((x) => !x.isDemo).length;
-        $("queueSummary").textContent = realCount === 0
-          ? "Hàng đợi: 1 ảnh (đang xem ảnh mẫu)"
-          : `Hàng đợi: ${state.queue.length} ảnh`;
-
+        $("queueSummary").textContent = realCount === 0 ? "Hàng đợi: 1 ảnh (đang xem ảnh mẫu)" : `Hàng đợi: ${state.queue.length} ảnh`;
         state.queue.forEach((item, idx) => {
           const el = document.createElement("div");
           el.className = "thumb-item" + (idx === state.activeIdx ? " active" : "");
           el.title = `${item.name} (${item.w}×${item.h})`;
           const im = document.createElement("img");
-          im.src = item.thumbUrl;
-          im.alt = item.name;
+          im.src = item.thumbUrl; im.alt = item.name;
           el.appendChild(im);
-          el.addEventListener("click", () => {
-            state.activeIdx = idx;
-            renderFilmstrip();
-            renderPreview();
-          });
+          el.addEventListener("click", () => { state.activeIdx = idx; renderFilmstrip(); renderPreview(); });
           if (!item.isDemo || state.queue.length > 1) {
             const rm = document.createElement("button");
-            rm.className = "thumb-rm";
-            rm.type = "button";
-            rm.textContent = "×";
-            rm.title = "Xoá khỏi hàng đợi";
-            rm.addEventListener("click", (e) => {
+            rm.className = "thumb-rm"; rm.type = "button"; rm.textContent = "×";
+            rm.addEventListener("click", async (e) => {
               e.stopPropagation();
-              removeQueueItem(idx);
+              const removed = state.queue.splice(idx, 1)[0];
+              if (removed && removed.thumbUrl.startsWith("blob:")) URL.revokeObjectURL(removed.thumbUrl);
+              if (state.queue.length === 0) { state.queue.push(await createDemoImage()); state.activeIdx = 0; }
+              else if (state.activeIdx >= state.queue.length) state.activeIdx = state.queue.length - 1;
+              renderFilmstrip(); renderPreview();
             });
             el.appendChild(rm);
           }
@@ -1123,48 +1545,20 @@
         });
       }
 
-      async function removeQueueItem(idx) {
-        const removed = state.queue.splice(idx, 1)[0];
-        if (removed && removed.thumbUrl && removed.thumbUrl.startsWith("blob:")) {
-          URL.revokeObjectURL(removed.thumbUrl);
-        }
-        if (state.queue.length === 0) {
-          state.queue.push(await createDemoImage());
-          state.activeIdx = 0;
-        } else if (state.activeIdx >= state.queue.length) {
-          state.activeIdx = state.queue.length - 1;
-        }
-        renderFilmstrip();
-        renderPreview();
-      }
-
       function addFiles(fileList) {
         const files = Array.from(fileList || []).filter((f) => f.type.startsWith("image/"));
         if (!files.length) return;
         const hadOnlyDemo = state.queue.length === 1 && state.queue[0].isDemo;
         let loaded = 0;
-
         files.forEach((file) => {
           const url = URL.createObjectURL(file);
           const img = new Image();
           img.onload = () => {
-            if (hadOnlyDemo && loaded === 0) {
-              state.queue = [];
-              state.activeIdx = 0;
-            }
-            state.queue.push({
-              id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-              name: file.name || `image-${Date.now()}.png`,
-              w: img.naturalWidth,
-              h: img.naturalHeight,
-              img,
-              thumbUrl: url,
-              isDemo: false,
-            });
+            if (hadOnlyDemo && loaded === 0) { state.queue = []; state.activeIdx = 0; }
+            state.queue.push({ id: `${Date.now()}_${Math.random()}`, name: file.name || "image.png", w: img.naturalWidth, h: img.naturalHeight, img, thumbUrl: url, isDemo: false });
             loaded++;
             if (loaded === 1) state.activeIdx = state.queue.length - 1;
-            renderFilmstrip();
-            renderPreview();
+            renderFilmstrip(); renderPreview();
             setStatus(`Đã thêm ${loaded}/${files.length} ảnh.`);
           };
           img.onerror = () => URL.revokeObjectURL(url);
@@ -1172,54 +1566,90 @@
         });
       }
 
+      // ------------------------------------------------------------------
+      // Controls & Config Sync
+      // ------------------------------------------------------------------
       function syncControlsFromCfg() {
         const c = state.cfg;
         document.documentElement.setAttribute("data-theme", c.uiTheme || "dark");
+        document.querySelectorAll("#wmSourceGroup .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.src === c.wmSource));
+        $("customWmPanel").classList.toggle("hidden", c.wmSource !== "custom");
+        $("wmSourceVal").textContent = c.wmSource === "custom" ? (state.activeWm ? state.activeWm.name : "Chưa chọn") : BRAND;
+
+        $("wmRemoveBg").checked = Boolean(c.wmRemoveBg);
+        $("wmBgControls").classList.toggle("hidden", !c.wmRemoveBg);
+        $("wmBgMode").value = c.wmBgMode;
+        $("wmTolRange").value = c.wmBgTol; $("wmTolVal").textContent = String(c.wmBgTol);
+        $("wmFeatherRange").value = c.wmBgFeather; $("wmFeatherVal").textContent = String(c.wmBgFeather);
+        $("wmTrim").checked = Boolean(c.wmTrim);
+        $("wmMono").checked = Boolean(c.wmMono);
+        document.querySelectorAll("#wmShapeGroup .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.shape === c.wmShape));
+
         document.querySelectorAll("#styleGroup .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.style === c.style));
         document.querySelectorAll("#posGroup .pos-btn").forEach((b) => b.classList.toggle("active", b.dataset.pos === c.pos));
         document.querySelectorAll("#themeGroup .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.theme === c.theme));
         $("styleVal").textContent = c.style;
         $("posVal").textContent = c.pos;
-        $("scaleRange").value = c.scale;
-        $("scaleVal").textContent = `${c.scale}%`;
-        $("opacityRange").value = c.opacity;
-        $("opacityVal").textContent = `${c.opacity}%`;
-        $("marginRange").value = c.margin;
-        $("marginVal").textContent = `${Number(c.margin).toFixed(1)}%`;
-        $("subToggle").checked = Boolean(c.showSub);
-        $("subInput").value = c.subtitle;
-        $("subInput").disabled = !c.showSub;
+        $("scaleRange").value = c.scale; $("scaleVal").textContent = `${c.scale}%`;
+        $("opacityRange").value = c.opacity; $("opacityVal").textContent = `${c.opacity}%`;
+        $("marginRange").value = c.margin; $("marginVal").textContent = `${Number(c.margin).toFixed(1)}%`;
+
+        $("showLabelToggle").checked = Boolean(c.showLabel);
+        $("labelFields").classList.toggle("hidden", !c.showLabel);
+        $("brandTextInput").value = c.brandText || "";
+        $("subInput").value = c.subtitle || "";
         $("formatSelect").value = c.format;
-        $("qualityRange").value = c.quality;
-        $("qualityVal").textContent = `${c.quality}%`;
+        $("qualityRange").value = c.quality; $("qualityVal").textContent = `${c.quality}%`;
         $("suffixInput").value = c.suffix;
       }
 
-      function outputFilename(origName, suffix, mime) {
-        const extMap = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" };
-        const dot = origName.lastIndexOf(".");
-        const base = dot > 0 ? origName.slice(0, dot) : origName;
-        const safeBase = base.replace(/[\\/:*?"<>|]/g, "_");
-        return `${safeBase}${suffix || ""}${extMap[mime] || ".jpg"}`;
+      function buildExportConfig(wmPath) {
+        const c = state.cfg;
+        const mimeToFmt = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+        const isCustom = c.wmSource === "custom" && Boolean(wmPath);
+        const brandText = c.showLabel ? (c.brandText || "").trim() : "";
+        const subtitle = c.showLabel ? (c.subtitle || "").trim() : "";
+        return {
+          style: c.style,
+          pos: c.pos,
+          theme: c.theme,
+          scale: Number((c.scale / 100).toFixed(2)),
+          opacity: Number((c.opacity / 100).toFixed(2)),
+          margin: Number(c.margin),
+          subtitle,
+          show_label: Boolean(c.showLabel),
+          format: mimeToFmt[c.format] || "same",
+          quality: Number(c.quality),
+          suffix: c.suffix,
+          embed_exif: true,
+          watermark: isCustom ? wmPath : "",
+          watermark_remove_bg: Boolean(c.wmRemoveBg),
+          watermark_bg_mode: c.wmBgMode,
+          watermark_bg_tolerance: Number(c.wmBgTol),
+          watermark_bg_feather: Number(c.wmBgFeather),
+          watermark_trim: Boolean(c.wmTrim),
+          watermark_mono: Boolean(c.wmMono),
+          watermark_shape: c.wmShape,
+          brand_text: brandText,
+          author: brandText || BRAND,
+        };
       }
 
+      function outputFilename(origName, suffix, mime) {
+        const ext = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" }[mime] || ".jpg";
+        const dot = origName.lastIndexOf(".");
+        const base = (dot > 0 ? origName.slice(0, dot) : origName).replace(/[\\/:*?"<>|]/g, "_");
+        return `${base}${suffix || ""}${ext}`;
+      }
       function canvasToBlob(canvas, mime, quality) {
         return new Promise((resolve) => canvas.toBlob(resolve, mime, mime === "image/png" ? undefined : quality / 100));
       }
-
       function triggerDownload(blob, filename) {
         const a = document.createElement("a");
         const url = URL.createObjectURL(blob);
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1500);
-      }
-
-      function setStatus(msg) {
-        $("statusNote").textContent = msg || "";
       }
 
       // Pure-JS ZIP builder (Store method 0, CRC-32 with >>> 0, UTF-8 flag 0x0800)
@@ -1232,130 +1662,156 @@
         }
         return t;
       })();
-
       function crc32(bytes) {
         let crc = 0xFFFFFFFF;
-        for (let i = 0; i < bytes.length; i++) {
-          crc = (CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8)) >>> 0;
-        }
+        for (let i = 0; i < bytes.length; i++) crc = (CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8)) >>> 0;
         return (crc ^ 0xFFFFFFFF) >>> 0;
       }
-
       function buildZip(entries) {
         const encoder = new TextEncoder();
-        const locals = [];
-        const centrals = [];
+        const locals = [], centrals = [];
         let offset = 0;
-
         for (const entry of entries) {
           const nameBytes = encoder.encode(entry.name);
           const data = entry.data;
           const crc = crc32(data);
           const size = data.length;
-
           const lfh = new Uint8Array(30 + nameBytes.length);
           const lv = new DataView(lfh.buffer);
-          lv.setUint32(0, 0x04034b50, true);
-          lv.setUint16(4, 20, true);
-          lv.setUint16(6, 0x0800, true); // UTF-8
-          lv.setUint16(8, 0, true);      // STORE
-          lv.setUint16(10, 0, true);
-          lv.setUint16(12, 0x5421, true);
-          lv.setUint32(14, crc, true);
-          lv.setUint32(18, size, true);
-          lv.setUint32(22, size, true);
-          lv.setUint16(26, nameBytes.length, true);
-          lv.setUint16(28, 0, true);
+          lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+          lv.setUint16(8, 0, true); lv.setUint16(10, 0, true); lv.setUint16(12, 0x5421, true);
+          lv.setUint32(14, crc, true); lv.setUint32(18, size, true); lv.setUint32(22, size, true);
+          lv.setUint16(26, nameBytes.length, true); lv.setUint16(28, 0, true);
           lfh.set(nameBytes, 30);
 
           const cdh = new Uint8Array(46 + nameBytes.length);
           const cv = new DataView(cdh.buffer);
-          cv.setUint32(0, 0x02014b50, true);
-          cv.setUint16(4, 20, true);
-          cv.setUint16(6, 20, true);
-          cv.setUint16(8, 0x0800, true);
-          cv.setUint16(10, 0, true);
-          cv.setUint16(12, 0, true);
-          cv.setUint16(14, 0x5421, true);
-          cv.setUint32(16, crc, true);
-          cv.setUint32(20, size, true);
-          cv.setUint32(24, size, true);
-          cv.setUint16(28, nameBytes.length, true);
-          cv.setUint16(30, 0, true);
-          cv.setUint16(32, 0, true);
-          cv.setUint16(34, 0, true);
-          cv.setUint16(36, 0, true);
-          cv.setUint32(38, 0, true);
-          cv.setUint32(42, offset, true);
-          cdh.set(nameBytes, 46);
-
-          locals.push(lfh, data);
-          centrals.push(cdh);
-          offset += lfh.length + data.length;
+          cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true); cv.setUint16(10, 0, true); cv.setUint16(12, 0, true);
+          cv.setUint16(14, 0x5421, true); cv.setUint32(16, crc, true); cv.setUint32(20, size, true);
+          cv.setUint32(24, size, true); cv.setUint16(28, nameBytes.length, true);
+          cv.setUint32(42, offset, true); cdh.set(nameBytes, 46);
+          locals.push(lfh, data); centrals.push(cdh); offset += lfh.length + data.length;
         }
-
         const centralSize = centrals.reduce((s, b) => s + b.length, 0);
         const eocd = new Uint8Array(22);
         const ev = new DataView(eocd.buffer);
-        ev.setUint32(0, 0x06054b50, true);
-        ev.setUint16(4, 0, true);
-        ev.setUint16(6, 0, true);
-        ev.setUint16(8, entries.length, true);
-        ev.setUint16(10, entries.length, true);
-        ev.setUint32(12, centralSize, true);
-        ev.setUint32(16, offset, true);
-        ev.setUint16(20, 0, true);
-
+        ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
+        ev.setUint32(12, centralSize, true); ev.setUint32(16, offset, true);
         return new Blob([...locals, ...centrals, eocd], { type: "application/zip" });
+      }
+
+      async function checkLocalServer() {
+        if (!location.protocol.startsWith("http")) return;
+        try {
+          const res = await fetch("/api/health", { cache: "no-store" });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.app === "tonghub-watermark-studio") {
+              state.serverMode = true;
+              $("modeDot").classList.add("ok");
+              $("modeLabel").textContent = "Local Server (No-CORS)";
+              $("aboutModeVal").textContent = "Local Server (127.0.0.1)";
+            }
+          }
+        } catch (_) {}
       }
 
       function bindEvents() {
         $("themeToggle").addEventListener("click", () => {
           state.cfg.uiTheme = state.cfg.uiTheme === "dark" ? "light" : "dark";
-          syncControlsFromCfg();
-          saveCfg();
+          syncControlsFromCfg(); saveCfg();
         });
 
-        $("pickFilesBtn").addEventListener("click", () => $("fileInput").click());
-        $("fileInput").addEventListener("change", (e) => {
-          addFiles(e.target.files);
+        // Source switch
+        document.querySelectorAll("#wmSourceGroup .seg-btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.cfg.wmSource = b.dataset.src;
+            if (b.dataset.src === "custom" && !state.activeWm) state.cfg.showLabel = false;
+            else if (b.dataset.src === "default") {
+              state.cfg.showLabel = true;
+              if (!state.cfg.subtitle) state.cfg.subtitle = "© 2026 · All rights reserved";
+            }
+            syncControlsFromCfg(); saveCfg(); renderWmLibrary(); renderPreview();
+          });
+        });
+
+        // Custom WM loaders
+        $("wmPickBtn").addEventListener("click", () => $("wmFileInput").click());
+        $("wmFileInput").addEventListener("change", async (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (f) await handleWatermarkBlob(f, f.name);
           e.target.value = "";
         });
+        $("wmFetchBtn").addEventListener("click", fetchWatermarkFromUrl);
+        $("wmUrlInput").addEventListener("keydown", (e) => { if (e.key === "Enter") fetchWatermarkFromUrl(); });
+        $("wmSaveLibBtn").addEventListener("click", () => saveCurrentWmToLibrary().catch((err) => setWmStatus(err.message, "err")));
 
-        $("demoBtn").addEventListener("click", async () => {
-          state.queue = [await createDemoImage()];
-          state.activeIdx = 0;
-          renderFilmstrip();
-          renderPreview();
-          setStatus("Đang hiển thị ảnh mẫu phân vùng Sáng / Tối.");
+        $("wmPasteBtn").addEventListener("click", async () => {
+          if (navigator.clipboard && navigator.clipboard.read) {
+            try {
+              const items = await navigator.clipboard.read();
+              for (const item of items) {
+                const imgType = item.types.find((t) => t.startsWith("image/"));
+                if (imgType) {
+                  const blob = await item.getType(imgType);
+                  await handleWatermarkBlob(blob, "clipboard-wm.png");
+                  return;
+                }
+              }
+            } catch (_) {}
+          }
+          wmDropBox.focus();
+          setWmStatus("Hãy click vào khung xem trước phía trên rồi nhấn Ctrl+V để dán ảnh watermark.", "");
         });
 
+        ["dragenter", "dragover"].forEach((ev) => wmDropBox.addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); wmDropBox.classList.add("drag-over"); }));
+        ["dragleave", "drop"].forEach((ev) => wmDropBox.addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); wmDropBox.classList.remove("drag-over"); }));
+        wmDropBox.addEventListener("drop", async (e) => {
+          const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (f && f.type.startsWith("image/")) await handleWatermarkBlob(f, f.name);
+        });
+
+        // Presets
+        const presets = {
+          original: { wmRemoveBg: false, wmTrim: false, wmMono: false, wmShape: "none" },
+          nobg: { wmRemoveBg: true, wmBgMode: "auto", wmBgTol: 38, wmBgFeather: 12, wmTrim: true, wmMono: false, wmShape: "none" },
+          mono: { wmRemoveBg: true, wmBgMode: "auto", wmBgTol: 38, wmBgFeather: 12, wmTrim: true, wmMono: true, wmShape: "none" },
+          seal: { wmRemoveBg: false, wmTrim: true, wmMono: false, wmShape: "circle" },
+        };
+        document.querySelectorAll("#wmPresetGroup .seg-btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            Object.assign(state.cfg, presets[b.dataset.preset]);
+            document.querySelectorAll("#wmPresetGroup .seg-btn").forEach((x) => x.classList.toggle("active", x === b));
+            syncControlsFromCfg(); saveCfg(); renderPreview();
+          });
+        });
+
+        $("wmRemoveBg").addEventListener("change", (e) => { state.cfg.wmRemoveBg = e.target.checked; syncControlsFromCfg(); saveCfg(); renderPreview(); });
+        $("wmBgMode").addEventListener("change", (e) => { state.cfg.wmBgMode = e.target.value; saveCfg(); renderPreview(); });
+        $("wmTolRange").addEventListener("input", (e) => { state.cfg.wmBgTol = Number(e.target.value); $("wmTolVal").textContent = e.target.value; saveCfg(); renderPreview(); });
+        $("wmFeatherRange").addEventListener("input", (e) => { state.cfg.wmBgFeather = Number(e.target.value); $("wmFeatherVal").textContent = e.target.value; saveCfg(); renderPreview(); });
+        $("wmTrim").addEventListener("change", (e) => { state.cfg.wmTrim = e.target.checked; saveCfg(); renderPreview(); });
+        $("wmMono").addEventListener("change", (e) => { state.cfg.wmMono = e.target.checked; saveCfg(); renderPreview(); });
+        document.querySelectorAll("#wmShapeGroup .seg-btn").forEach((b) => {
+          b.addEventListener("click", () => { state.cfg.wmShape = b.dataset.shape; syncControlsFromCfg(); saveCfg(); renderPreview(); });
+        });
+
+        // Target queue events
+        $("pickFilesBtn").addEventListener("click", () => $("fileInput").click());
+        $("fileInput").addEventListener("change", (e) => { addFiles(e.target.files); e.target.value = ""; });
+        $("demoBtn").addEventListener("click", async () => { state.queue = [await createDemoImage()]; state.activeIdx = 0; renderFilmstrip(); renderPreview(); });
         $("clearQueueBtn").addEventListener("click", async () => {
-          state.queue.forEach((x) => { if (x.thumbUrl && x.thumbUrl.startsWith("blob:")) URL.revokeObjectURL(x.thumbUrl); });
-          state.queue = [await createDemoImage()];
-          state.activeIdx = 0;
-          renderFilmstrip();
-          renderPreview();
-          setStatus("Đã xoá hàng đợi.");
+          state.queue.forEach((x) => { if (x.thumbUrl.startsWith("blob:")) URL.revokeObjectURL(x.thumbUrl); });
+          state.queue = [await createDemoImage()]; state.activeIdx = 0; renderFilmstrip(); renderPreview();
         });
 
-        // Drag & drop
-        ["dragenter", "dragover"].forEach((evt) => {
-          dropZone.addEventListener(evt, (e) => {
-            e.preventDefault();
-            dropZone.classList.add("drag-over");
-          });
-        });
-        ["dragleave", "drop"].forEach((evt) => {
-          dropZone.addEventListener(evt, (e) => {
-            e.preventDefault();
-            dropZone.classList.remove("drag-over");
-          });
-        });
+        ["dragenter", "dragover"].forEach((ev) => dropZone.addEventListener(ev, (e) => { e.preventDefault(); dropZone.classList.add("drag-over"); }));
+        ["dragleave", "drop"].forEach((ev) => dropZone.addEventListener(ev, (e) => { e.preventDefault(); dropZone.classList.remove("drag-over"); }));
         dropZone.addEventListener("drop", (e) => addFiles(e.dataTransfer.files));
 
-        // Clipboard paste
-        window.addEventListener("paste", (e) => {
+        // Context-aware Ctrl+V: if watermark preview box focused -> set watermark; else -> add target photo
+        window.addEventListener("paste", async (e) => {
           const items = (e.clipboardData || {}).items || [];
           const files = [];
           for (const it of items) {
@@ -1364,147 +1820,117 @@
               if (f) files.push(f);
             }
           }
-          if (files.length) addFiles(files);
+          if (!files.length) return;
+          if (document.activeElement === wmDropBox) {
+            e.preventDefault();
+            await handleWatermarkBlob(files[0], "clipboard-wm.png");
+          } else {
+            addFiles(files);
+          }
         });
 
-        // Before / after hold compare
         const cmp = $("compareBtn");
-        const showOrig = () => { state.showOriginal = true; renderPreview(); };
-        const hideOrig = () => { state.showOriginal = false; renderPreview(); };
-        cmp.addEventListener("mousedown", showOrig);
-        cmp.addEventListener("mouseup", hideOrig);
-        cmp.addEventListener("mouseleave", hideOrig);
-        cmp.addEventListener("touchstart", (e) => { e.preventDefault(); showOrig(); }, { passive: false });
-        cmp.addEventListener("touchend", hideOrig);
+        const on = () => { state.showOriginal = true; renderPreview(); };
+        const off = () => { state.showOriginal = false; renderPreview(); };
+        cmp.addEventListener("mousedown", on); cmp.addEventListener("mouseup", off); cmp.addEventListener("mouseleave", off);
+        cmp.addEventListener("touchstart", (e) => { e.preventDefault(); on(); }, { passive: false });
+        cmp.addEventListener("touchend", off);
 
-        // Style selector
-        document.querySelectorAll("#styleGroup .seg-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            state.cfg.style = btn.dataset.style;
-            if (state.cfg.style === "tiled" && state.cfg.opacity > 40) state.cfg.opacity = 22;
-            else if (state.cfg.style !== "tiled" && state.cfg.opacity < 40) state.cfg.opacity = 90;
-            syncControlsFromCfg();
-            saveCfg();
-            renderPreview();
-          });
-        });
+        document.querySelectorAll("#styleGroup .seg-btn").forEach((b) => b.addEventListener("click", () => {
+          state.cfg.style = b.dataset.style;
+          if (state.cfg.style === "tiled" && state.cfg.opacity > 40) state.cfg.opacity = 22;
+          else if (state.cfg.style !== "tiled" && state.cfg.opacity < 40) state.cfg.opacity = 90;
+          syncControlsFromCfg(); saveCfg(); renderPreview();
+        }));
+        document.querySelectorAll("#posGroup .pos-btn").forEach((b) => b.addEventListener("click", () => { state.cfg.pos = b.dataset.pos; syncControlsFromCfg(); saveCfg(); renderPreview(); }));
+        document.querySelectorAll("#themeGroup .seg-btn").forEach((b) => b.addEventListener("click", () => { state.cfg.theme = b.dataset.theme; syncControlsFromCfg(); saveCfg(); renderPreview(); }));
 
-        // Position selector
-        document.querySelectorAll("#posGroup .pos-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            state.cfg.pos = btn.dataset.pos;
-            syncControlsFromCfg();
-            saveCfg();
-            renderPreview();
-          });
+        const bindR = (id, key, fmtId) => $(id).addEventListener("input", (e) => {
+          state.cfg[key] = Number(e.target.value);
+          $(fmtId).textContent = key === "margin" ? `${state.cfg[key].toFixed(1)}%` : `${state.cfg[key]}%`;
+          saveCfg(); renderPreview();
         });
+        bindR("scaleRange", "scale", "scaleVal");
+        bindR("opacityRange", "opacity", "opacityVal");
+        bindR("marginRange", "margin", "marginVal");
+        bindR("qualityRange", "quality", "qualityVal");
 
-        // Theme selector
-        document.querySelectorAll("#themeGroup .seg-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            state.cfg.theme = btn.dataset.theme;
-            syncControlsFromCfg();
-            saveCfg();
-            renderPreview();
-          });
-        });
-
-        // Sliders & inputs
-        const bindRange = (id, key, fmtId, suffix) => {
-          $(id).addEventListener("input", (e) => {
-            state.cfg[key] = Number(e.target.value);
-            $(fmtId).textContent = key === "margin" ? `${state.cfg[key].toFixed(1)}${suffix}` : `${state.cfg[key]}${suffix}`;
-            saveCfg();
-            renderPreview();
-          });
-        };
-        bindRange("scaleRange", "scale", "scaleVal", "%");
-        bindRange("opacityRange", "opacity", "opacityVal", "%");
-        bindRange("marginRange", "margin", "marginVal", "%");
-        bindRange("qualityRange", "quality", "qualityVal", "%");
-
-        $("subToggle").addEventListener("change", (e) => {
-          state.cfg.showSub = e.target.checked;
-          $("subInput").disabled = !state.cfg.showSub;
-          saveCfg();
-          renderPreview();
-        });
-        $("subInput").addEventListener("input", (e) => {
-          state.cfg.subtitle = e.target.value;
-          saveCfg();
-          renderPreview();
-        });
-        $("formatSelect").addEventListener("change", (e) => {
-          state.cfg.format = e.target.value;
-          saveCfg();
-        });
-        $("suffixInput").addEventListener("input", (e) => {
-          state.cfg.suffix = e.target.value;
-          saveCfg();
-        });
+        $("showLabelToggle").addEventListener("change", (e) => { state.cfg.showLabel = e.target.checked; syncControlsFromCfg(); saveCfg(); renderPreview(); });
+        $("brandTextInput").addEventListener("input", (e) => { state.cfg.brandText = e.target.value; saveCfg(); renderPreview(); });
+        $("subInput").addEventListener("input", (e) => { state.cfg.subtitle = e.target.value; saveCfg(); renderPreview(); });
+        $("formatSelect").addEventListener("change", (e) => { state.cfg.format = e.target.value; saveCfg(); });
+        $("suffixInput").addEventListener("input", (e) => { state.cfg.suffix = e.target.value; saveCfg(); });
 
         $("resetBtn").addEventListener("click", () => {
           const uiTheme = state.cfg.uiTheme;
           state.cfg = Object.assign({}, DEFAULT_CFG, { uiTheme });
-          syncControlsFromCfg();
-          saveCfg();
-          renderPreview();
+          syncControlsFromCfg(); saveCfg(); renderWmLibrary(); renderPreview();
           setStatus("Đã khôi phục thiết lập mặc định.");
         });
 
+        $("saveConfigBtn").addEventListener("click", async () => {
+          try {
+            let wmPath = "";
+            if (state.cfg.wmSource === "custom" && state.activeWm) {
+              if (state.serverMode) {
+                wmPath = state.activeWm.serverPath || (await saveCurrentWmToLibrary());
+              } else {
+                wmPath = "watermarks/" + (state.activeWm.name || "custom-watermark.png");
+              }
+            }
+            const cfgObj = buildExportConfig(wmPath);
+            if (state.serverMode) {
+              const res = await fetch("/api/config", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(cfgObj),
+              });
+              const data = await res.json();
+              if (!res.ok) throw new Error(data.error || "Lỗi lưu config.json");
+              setStatus("Đã lưu config.json cho Drop_To_Watermark.bat & Watch_Inbox.bat!", "ok");
+            } else {
+              const blob = new Blob([JSON.stringify(cfgObj, null, 2) + "\n"], { type: "application/json" });
+              triggerDownload(blob, "config.json");
+              setStatus("Đã tải config.json — đặt vào D:\\Tools\\Watermark Studio\\ (nhớ chép logo vào watermarks\\ nếu dùng ảnh riêng).", "ok");
+            }
+          } catch (err) {
+            setStatus("Lỗi lưu config.json: " + err.message, "err");
+          }
+        });
+
         $("downloadOneBtn").addEventListener("click", async () => {
-          const item = state.queue[state.activeIdx];
-          if (!item) return;
+          const item = state.queue[state.activeIdx]; if (!item) return;
           const { canvas } = renderWatermarkedCanvas(item.img, state.cfg);
           const blob = await canvasToBlob(canvas, state.cfg.format, state.cfg.quality);
           const name = outputFilename(item.name, state.cfg.suffix, state.cfg.format);
           triggerDownload(blob, name);
-          setStatus(`Đã tải ${name}`);
+          setStatus(`Đã tải ${name}`, "ok");
         });
 
         $("downloadZipBtn").addEventListener("click", async () => {
           if (!state.queue.length) return;
-          const btn1 = $("downloadOneBtn");
-          const btn2 = $("downloadZipBtn");
-          const wrap = $("progressWrap");
-          const fill = $("progressFill");
-          const txt = $("progressText");
-          btn1.disabled = true;
-          btn2.disabled = true;
-          wrap.classList.add("active");
-
-          const entries = [];
-          const usedNames = new Map();
+          $("downloadOneBtn").disabled = true; $("downloadZipBtn").disabled = true;
+          $("progressWrap").classList.add("active");
+          const entries = []; const used = new Map();
           for (let i = 0; i < state.queue.length; i++) {
             const item = state.queue[i];
-            txt.textContent = `Đang xuất ${i + 1}/${state.queue.length}: ${item.name}`;
-            fill.style.width = `${Math.round(((i + 0.5) / state.queue.length) * 100)}%`;
+            $("progressText").textContent = `Đang xuất ${i + 1}/${state.queue.length}: ${item.name}`;
+            $("progressFill").style.width = `${Math.round(((i + 0.5) / state.queue.length) * 100)}%`;
             const { canvas } = renderWatermarkedCanvas(item.img, state.cfg);
             const blob = await canvasToBlob(canvas, state.cfg.format, state.cfg.quality);
-            const bytes = new Uint8Array(await blob.arrayBuffer());
             let fname = outputFilename(item.name, state.cfg.suffix, state.cfg.format);
-            if (usedNames.has(fname)) {
-              const n = usedNames.get(fname) + 1;
-              usedNames.set(fname, n);
-              const dot = fname.lastIndexOf(".");
-              fname = `${fname.slice(0, dot)}_${n}${fname.slice(dot)}`;
-            } else {
-              usedNames.set(fname, 1);
-            }
-            entries.push({ name: fname, data: bytes });
-            fill.style.width = `${Math.round(((i + 1) / state.queue.length) * 100)}%`;
+            if (used.has(fname)) { const n = used.get(fname) + 1; used.set(fname, n); const dot = fname.lastIndexOf("."); fname = `${fname.slice(0, dot)}_${n}${fname.slice(dot)}`; }
+            else used.set(fname, 1);
+            entries.push({ name: fname, data: new Uint8Array(await blob.arrayBuffer()) });
+            $("progressFill").style.width = `${Math.round(((i + 1) / state.queue.length) * 100)}%`;
             await new Promise((r) => setTimeout(r, 10));
           }
-
-          const zipBlob = buildZip(entries);
-          triggerDownload(zipBlob, `TongHub-Watermarked-${entries.length}.zip`);
-          setStatus(`Đã xuất ${entries.length} ảnh vào file ZIP.`);
-          btn1.disabled = false;
-          btn2.disabled = false;
-          setTimeout(() => wrap.classList.remove("active"), 1800);
+          triggerDownload(buildZip(entries), `TongHub-Watermarked-${entries.length}.zip`);
+          setStatus(`Đã xuất ${entries.length} ảnh vào file ZIP.`, "ok");
+          $("downloadOneBtn").disabled = false; $("downloadZipBtn").disabled = false;
+          setTimeout(() => $("progressWrap").classList.remove("active"), 1800);
         });
 
-        // About modal
         const dlg = $("ts-about-dialog");
         $("ts-open-about").addEventListener("click", () => dlg.showModal());
         $("ts-close-about").addEventListener("click", () => dlg.close());
@@ -1512,6 +1938,8 @@
       }
 
       async function init() {
+        await checkLocalServer();
+        await refreshLibrary();
         syncControlsFromCfg();
         bindEvents();
         state.queue = [await createDemoImage()];

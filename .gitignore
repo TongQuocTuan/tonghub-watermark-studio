@@ -4,11 +4,13 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-# User inbox/output working directories (keep structure)
+# User working directories (keep structure)
 inbox/*
 !inbox/.gitkeep
 output/*
 !output/.gitkeep
+watermarks/*
+!watermarks/.gitkeep
 
 # OS metadata
 .DS_Store

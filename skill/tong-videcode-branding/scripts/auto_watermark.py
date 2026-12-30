@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """
-TongHub — Auto Watermark CLI Engine (v1.0.0)
+TongHub — Auto Watermark CLI Engine (v1.1.0)
 
-Applies the official TongHub "Chamfer T" brand watermark to single images,
-batches/directories (optionally recursive), or continuously watched folders.
-Embeds EXIF/PNG copyright metadata and respects machine-readable stdout rules.
+Applies either the official TongHub "Chamfer T" brand watermark OR any custom
+image (local file or http/https URL) converted into a crisp watermark with:
+  - Edge-connected flood-fill background removal (tolerance + feather)
+  - Auto-trim transparent borders
+  - Adaptive monochrome stamp (white on dark / dark on light)
+  - Circle / rounded seal masking
+  - Single, batch (recursive), --config preset, and --watch folder modes
+  - EXIF / PNG copyright metadata with custom author support
 
 Zero third-party dependencies beyond Pillow.
 """
@@ -12,14 +17,24 @@ Zero third-party dependencies beyond Pillow.
 from __future__ import annotations
 
 import argparse
+import collections
 import dataclasses
 import datetime
+import hashlib
+import io
+import ipaddress
 import json
 import math
 import os
 import platform
+import re
+import socket
 import sys
+import tempfile
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
@@ -32,8 +47,9 @@ except ImportError as exc:
     raise SystemExit(2) from exc
 
 TOOL_NAME = "tonghub-watermark"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 BRAND = "TongHub"
+USER_AGENT = f"TongHub-Watermark-Studio/{VERSION}"
 
 # Official Chamfer T geometry on 64x64 viewBox (tonghub-emblem.svg)
 CHAMFER_T_POLY: List[Tuple[float, float]] = [
@@ -62,6 +78,7 @@ PALETTES = {
         "muted": (161, 161, 170),  # #A1A1AA
         "accent": (249, 115, 22),  # #F97316
         "shadow": (0, 0, 0),
+        "ring": (255, 255, 255, 72),
     },
     "light": {
         "bg": (250, 250, 250),     # #FAFAFA
@@ -70,10 +87,22 @@ PALETTES = {
         "muted": (82, 82, 91),     # #52525B
         "accent": (234, 88, 12),   # #EA580C
         "shadow": (0, 0, 0),
+        "ring": (9, 9, 11, 56),
     },
 }
 
+_FORMAT_TO_MIME = {
+    "PNG": ("image/png", ".png"),
+    "JPEG": ("image/jpeg", ".jpg"),
+    "WEBP": ("image/webp", ".webp"),
+    "BMP": ("image/bmp", ".bmp"),
+    "TIFF": ("image/tiff", ".tif"),
+    "GIF": ("image/gif", ".gif"),
+}
+
 _FONT_CACHE: Dict[Tuple[bool, Optional[str], int], ImageFont.FreeTypeFont | ImageFont.ImageFont] = {}
+_WM_RAW_CACHE: Dict[Tuple[str, int, int], Image.Image] = {}
+_WM_PROC_CACHE: Dict[Tuple, Image.Image] = {}
 
 
 @dataclasses.dataclass
@@ -94,6 +123,18 @@ class WatermarkConfig:
     embed_exif: bool = True
     font_bold: Optional[str] = None
     font_regular: Optional[str] = None
+    # v1.1.0 custom image-to-watermark options
+    watermark: Optional[str] = None
+    remove_bg: bool = False
+    bg_mode: str = "auto"
+    bg_tolerance: float = 38.0
+    bg_feather: float = 12.0
+    trim: bool = True
+    mono: bool = False
+    shape: str = "none"
+    brand_text: Optional[str] = None
+    author: Optional[str] = None
+    config_dir: Optional[Path] = None
 
 
 def print_cli_banner() -> None:
@@ -180,6 +221,509 @@ def find_font(bold: bool, size: int, override: Optional[str] = None) -> ImageFon
     return font
 
 
+# ---------------------------------------------------------------------------
+# SSRF-safe Remote Image Fetcher (shared by CLI and studio_server.py)
+# ---------------------------------------------------------------------------
+
+def _validate_public_url(url: str) -> urllib.parse.SplitResult:
+    parsed = urllib.parse.urlsplit(url.strip())
+    if parsed.scheme.lower() not in ("http", "https"):
+        raise ValueError("Chỉ hỗ trợ URL http:// hoặc https://")
+    host = parsed.hostname
+    if not host:
+        raise ValueError("URL không có tên miền hợp lệ.")
+
+    try:
+        infos = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme == "https" else 80), type=socket.SOCK_STREAM)
+    except socket.gaierror as exc:
+        raise ValueError(f"Không thể phân giải tên miền '{host}': {exc}") from exc
+
+    if not infos:
+        raise ValueError(f"Không tìm thấy địa chỉ IP cho '{host}'.")
+
+    for info in infos:
+        ip_str = info[4][0]
+        ip = ipaddress.ip_address(ip_str)
+        if (
+            ip.is_private
+            or ip.is_loopback
+            or ip.is_link_local
+            or ip.is_multicast
+            or ip.is_reserved
+            or ip.is_unspecified
+        ):
+            raise ValueError(f"Từ chối truy cập địa chỉ nội bộ/không công khai ({ip_str}) để bảo mật.")
+    return parsed
+
+
+class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    max_redirections = 5
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        resolved = urllib.parse.urljoin(req.full_url, newurl)
+        _validate_public_url(resolved)
+        return super().redirect_request(req, fp, code, msg, headers, resolved)
+
+
+def _suggest_filename_from_url(url: str, ext: str) -> str:
+    parsed = urllib.parse.urlsplit(url)
+    base = Path(urllib.parse.unquote(parsed.path)).stem
+    base = re.sub(r"[^A-Za-z0-9._-]+", "-", base).strip("-._")
+    if not base:
+        base = "web-watermark"
+    return f"{base[:48]}{ext}"
+
+
+def fetch_remote_image_bytes(
+    url: str,
+    max_bytes: int = 15 * 1024 * 1024,
+    timeout: float = 15.0,
+) -> Tuple[bytes, str, str]:
+    """Download and verify a remote http(s) image safely with SSRF protection."""
+    _validate_public_url(url)
+    opener = urllib.request.build_opener(_SafeRedirectHandler())
+    req = urllib.request.Request(
+        url.strip(),
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "image/*,*/*;q=0.8",
+        },
+    )
+    try:
+        with opener.open(req, timeout=timeout) as resp:
+            # Double-check final URL after any redirects
+            _validate_public_url(resp.geturl())
+            chunks: List[bytes] = []
+            total = 0
+            while True:
+                chunk = resp.read(65536)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > max_bytes:
+                    raise ValueError(f"Ảnh vượt quá giới hạn {max_bytes // (1024 * 1024)} MB.")
+                chunks.append(chunk)
+            data = b"".join(chunks)
+    except urllib.error.HTTPError as exc:
+        raise ValueError(f"Máy chủ ảnh trả về lỗi HTTP {exc.code}.") from exc
+    except urllib.error.URLError as exc:
+        raise ValueError(f"Không thể tải ảnh từ URL: {exc.reason}") from exc
+
+    if not data:
+        raise ValueError("URL không trả về dữ liệu.")
+
+    try:
+        with Image.open(io.BytesIO(data)) as im:
+            fmt = (im.format or "").upper()
+            im.verify()
+    except Exception as exc:
+        raise ValueError("Dữ liệu tải về không phải file ảnh hợp lệ (PNG/JPG/WebP/BMP/GIF).") from exc
+
+    mime, ext = _FORMAT_TO_MIME.get(fmt, ("image/png", ".png"))
+    suggested = _suggest_filename_from_url(url, ext)
+    return data, mime, suggested
+
+
+def resolve_watermark_source(source: str, base_dir: Optional[Path] = None) -> Image.Image:
+    """Resolve a local path or http(s) URL into an EXIF-transposed RGBA Image."""
+    src = source.strip()
+    if src.lower().startswith(("http://", "https://")):
+        digest = hashlib.sha256(src.encode("utf-8")).hexdigest()[:16]
+        cache_root = (base_dir or Path(__file__).resolve().parent) / "watermarks" / "_cache"
+        try:
+            cache_root.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            cache_root = Path(tempfile.gettempdir()) / "tonghub_wm_cache"
+            cache_root.mkdir(parents=True, exist_ok=True)
+
+        existing = list(cache_root.glob(f"{digest}.*"))
+        if existing and existing[0].is_file():
+            with Image.open(existing[0]) as im:
+                return ImageOps.exif_transpose(im).convert("RGBA")
+
+        data, _, suggested = fetch_remote_image_bytes(src)
+        ext = Path(suggested).suffix.lower() or ".png"
+        cache_path = cache_root / f"{digest}{ext}"
+        try:
+            cache_path.write_bytes(data)
+        except OSError:
+            pass
+        with Image.open(io.BytesIO(data)) as im:
+            return ImageOps.exif_transpose(im).convert("RGBA")
+
+    p = Path(src).expanduser()
+    candidates = [p]
+    if not p.is_absolute():
+        if base_dir is not None:
+            candidates.append(base_dir / p)
+        candidates.append(Path(__file__).resolve().parent / p)
+
+    resolved: Optional[Path] = None
+    for cand in candidates:
+        if cand.is_file():
+            resolved = cand.resolve()
+            break
+    if resolved is None:
+        raise FileNotFoundError(f"Không tìm thấy ảnh watermark: {source}")
+
+    st = resolved.stat()
+    cache_key = (str(resolved), st.st_mtime_ns, st.st_size)
+    if cache_key in _WM_RAW_CACHE:
+        return _WM_RAW_CACHE[cache_key].copy()
+
+    with Image.open(resolved) as im:
+        rgba = ImageOps.exif_transpose(im).convert("RGBA")
+    _WM_RAW_CACHE[cache_key] = rgba
+    return rgba.copy()
+
+
+# ---------------------------------------------------------------------------
+# Custom Image-to-Watermark Processor (Matches JS Canvas Engine)
+# ---------------------------------------------------------------------------
+
+def _sample_corner_bg(rgba: Image.Image) -> Tuple[float, float, float]:
+    w, h = rgba.size
+    px = rgba.load()
+    sample_r: List[int] = []
+    sample_g: List[int] = []
+    sample_b: List[int] = []
+    corners = [(0, 0), (max(0, w - 3), 0), (0, max(0, h - 3)), (max(0, w - 3), max(0, h - 3))]
+    for cx, cy in corners:
+        for y in range(cy, min(h, cy + 3)):
+            for x in range(cx, min(w, cx + 3)):
+                r, g, b, a = px[x, y]
+                if a >= 20:
+                    sample_r.append(r)
+                    sample_g.append(g)
+                    sample_b.append(b)
+    if not sample_r:
+        return (255.0, 255.0, 255.0)
+    sample_r.sort()
+    sample_g.sort()
+    sample_b.sort()
+    mid = len(sample_r) // 2
+    return (float(sample_r[mid]), float(sample_g[mid]), float(sample_b[mid]))
+
+
+def _remove_bg_flood_fill(rgba: Image.Image, bg_mode: str, tolerance: float, feather: float) -> Image.Image:
+    w, h = rgba.size
+    out = rgba.copy()
+    px = out.load()
+
+    # Check if perimeter is already mostly transparent in auto mode
+    perim_coords: List[Tuple[int, int]] = []
+    for x in range(w):
+        perim_coords.append((x, 0))
+        if h > 1:
+            perim_coords.append((x, h - 1))
+    for y in range(1, h - 1):
+        perim_coords.append((0, y))
+        if w > 1:
+            perim_coords.append((w - 1, y))
+
+    if bg_mode == "auto" and perim_coords:
+        trans_count = sum(1 for x, y in perim_coords if px[x, y][3] < 20)
+        if trans_count / float(len(perim_coords)) > 0.25:
+            return out
+
+    if bg_mode == "white":
+        tr, tg, tb = 255.0, 255.0, 255.0
+    elif bg_mode == "black":
+        tr, tg, tb = 0.0, 0.0, 0.0
+    else:
+        tr, tg, tb = _sample_corner_bg(out)
+
+    tol_dist = max(0.0, min(100.0, float(tolerance))) * 2.55
+    feather_dist = max(0.0, min(30.0, float(feather))) * 2.55
+    tol_sq = tol_dist * tol_dist
+
+    bg_mask = bytearray(w * h)
+    q: collections.deque[Tuple[int, int]] = collections.deque()
+
+    def is_bg_pixel(r: int, g: int, b: int, a: int) -> bool:
+        if a < 16:
+            return True
+        dr = r - tr
+        dg = g - tg
+        db = b - tb
+        return (dr * dr + dg * dg + db * db) <= tol_sq
+
+    for x, y in perim_coords:
+        idx = y * w + x
+        if not bg_mask[idx]:
+            r, g, b, a = px[x, y]
+            if is_bg_pixel(r, g, b, a):
+                bg_mask[idx] = 1
+                q.append((x, y))
+
+    while q:
+        cx, cy = q.popleft()
+        if cx > 0:
+            ni = cy * w + (cx - 1)
+            if not bg_mask[ni] and is_bg_pixel(*px[cx - 1, cy]):
+                bg_mask[ni] = 1
+                q.append((cx - 1, cy))
+        if cx + 1 < w:
+            ni = cy * w + (cx + 1)
+            if not bg_mask[ni] and is_bg_pixel(*px[cx + 1, cy]):
+                bg_mask[ni] = 1
+                q.append((cx + 1, cy))
+        if cy > 0:
+            ni = (cy - 1) * w + cx
+            if not bg_mask[ni] and is_bg_pixel(*px[cx, cy - 1]):
+                bg_mask[ni] = 1
+                q.append((cx, cy - 1))
+        if cy + 1 < h:
+            ni = (cy + 1) * w + cx
+            if not bg_mask[ni] and is_bg_pixel(*px[cx, cy + 1]):
+                bg_mask[ni] = 1
+                q.append((cx, cy + 1))
+
+    # Clear background mask alpha
+    for y in range(h):
+        row = y * w
+        for x in range(w):
+            if bg_mask[row + x]:
+                r, g, b, _ = px[x, y]
+                px[x, y] = (r, g, b, 0)
+
+    # Feather up to 2-pixel boundary band adjacent to bg_mask
+    if feather_dist > 0.5:
+        band: set[Tuple[int, int]] = set()
+        curr_edge: List[Tuple[int, int]] = []
+        for y in range(h):
+            row = y * w
+            for x in range(w):
+                if bg_mask[row + x]:
+                    continue
+                adj = False
+                for dy in (-1, 0, 1):
+                    ny = y + dy
+                    if 0 <= ny < h:
+                        nrow = ny * w
+                        for dx in (-1, 0, 1):
+                            if dx == 0 and dy == 0:
+                                continue
+                            nx = x + dx
+                            if 0 <= nx < w and bg_mask[nrow + nx]:
+                                adj = True
+                                break
+                    if adj:
+                        break
+                if adj:
+                    band.add((x, y))
+                    curr_edge.append((x, y))
+        # Second ring
+        for x, y in curr_edge:
+            for dy in (-1, 0, 1):
+                ny = y + dy
+                if 0 <= ny < h:
+                    nrow = ny * w
+                    for dx in (-1, 0, 1):
+                        nx = x + dx
+                        if 0 <= nx < w and not bg_mask[nrow + nx]:
+                            band.add((nx, ny))
+
+        for x, y in band:
+            r, g, b, a = px[x, y]
+            if a == 0:
+                continue
+            dist = math.sqrt((r - tr) ** 2 + (g - tg) ** 2 + (b - tb) ** 2)
+            if dist < tol_dist + feather_dist:
+                factor = max(0.0, min(1.0, (dist - tol_dist) / feather_dist))
+                px[x, y] = (r, g, b, int(round(a * factor)))
+
+    return out
+
+
+def _trim_transparent(rgba: Image.Image, alpha_threshold: int = 12) -> Image.Image:
+    alpha = rgba.split()[3]
+    mask = alpha.point(lambda a: 255 if a > alpha_threshold else 0)
+    bbox = mask.getbbox()
+    if bbox:
+        return rgba.crop(bbox)
+    return rgba
+
+
+def _apply_shape_mask(rgba: Image.Image, shape: str, theme: str) -> Image.Image:
+    if shape not in ("circle", "rounded"):
+        return rgba
+    w, h = rgba.size
+    side = min(w, h)
+    left = (w - side) // 2
+    top = (h - side) // 2
+    sq = rgba.crop((left, top, left + side, top + side))
+
+    S = 2
+    hi = side * S
+    mask_hi = Image.new("L", (hi, hi), 0)
+    md = ImageDraw.Draw(mask_hi)
+    pad = max(1, S)
+    if shape == "circle":
+        md.ellipse([pad, pad, hi - 1 - pad, hi - 1 - pad], fill=255)
+    else:
+        rad = int(round(hi * 0.22))
+        md.rounded_rectangle([pad, pad, hi - 1 - pad, hi - 1 - pad], radius=rad, fill=255)
+    mask = mask_hi.resize((side, side), Image.Resampling.LANCZOS)
+
+    orig_a = sq.split()[3]
+    combined_a = Image.eval(orig_a, lambda a: a)
+    ap = combined_a.load()
+    mp = mask.load()
+    for y in range(side):
+        for x in range(side):
+            if mp[x, y] < ap[x, y]:
+                ap[x, y] = mp[x, y]
+    sq.putalpha(combined_a)
+
+    # Subtle 1.5px ring outline
+    ring_col = PALETTES[theme]["ring"]
+    ring_hi = Image.new("RGBA", (hi, hi), (0, 0, 0, 0))
+    rd = ImageDraw.Draw(ring_hi)
+    rw = max(2, int(round(1.5 * S * max(1.0, side / 128.0))))
+    inset = rw // 2 + S
+    if shape == "circle":
+        rd.ellipse([inset, inset, hi - 1 - inset, hi - 1 - inset], outline=ring_col, width=rw)
+    else:
+        rad = max(2, int(round(hi * 0.22)) - inset)
+        rd.rounded_rectangle([inset, inset, hi - 1 - inset, hi - 1 - inset], radius=rad, outline=ring_col, width=rw)
+    ring = ring_hi.resize((side, side), Image.Resampling.LANCZOS)
+    return Image.alpha_composite(sq, ring)
+
+
+def _apply_mono_stamp(rgba: Image.Image, theme: str) -> Image.Image:
+    w, h = rgba.size
+    out = rgba.copy()
+    px = out.load()
+    fg = PALETTES[theme]["fg"]
+
+    # Sample opaque pixels to decide whether to keep silhouette or knock out internal contrast
+    opaque_lums: List[float] = []
+    step = max(1, (w * h) // 4000)
+    idx = 0
+    min_a = 255
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if a < min_a:
+                min_a = a
+            if a >= 40:
+                if idx % step == 0:
+                    opaque_lums.append(0.299 * r + 0.587 * g + 0.114 * b)
+                idx += 1
+
+    if min_a > 240:
+        cr, cg, cb = _sample_corner_bg(out)
+        corner_lum = 0.299 * cr + 0.587 * cg + 0.114 * cb
+        for y in range(h):
+            for x in range(w):
+                r, g, b, _ = px[x, y]
+                lum = 0.299 * r + 0.587 * g + 0.114 * b
+                contrast = min(255, int(round(abs(lum - corner_lum) * 1.45)))
+                px[x, y] = (fg[0], fg[1], fg[2], contrast)
+        return out
+
+    # Check luminance contrast spread among opaque pixels (e.g. white 'A' inside dark navy badge)
+    if len(opaque_lums) >= 16:
+        opaque_lums.sort()
+        n = len(opaque_lums)
+        p05 = opaque_lums[max(0, int(n * 0.05))]
+        med = opaque_lums[n // 2]
+        p95 = opaque_lums[min(n - 1, int(n * 0.95))]
+        if (p95 - p05) > 70.0:
+            if med >= 128.0:
+                # Light plate with dark glyph/ink inside -> keep dark glyph
+                denom = max(32.0, med - p05)
+                for y in range(h):
+                    for x in range(w):
+                        r, g, b, a = px[x, y]
+                        if a == 0:
+                            px[x, y] = (fg[0], fg[1], fg[2], 0)
+                            continue
+                        lum = 0.299 * r + 0.587 * g + 0.114 * b
+                        strength = max(0.0, min(1.0, (med - lum) / denom))
+                        px[x, y] = (fg[0], fg[1], fg[2], int(round(a * strength)))
+            else:
+                # Dark badge with light glyph inside -> stencil cutout preserving glyph
+                denom = max(32.0, p95 - med)
+                for y in range(h):
+                    for x in range(w):
+                        r, g, b, a = px[x, y]
+                        if a == 0:
+                            px[x, y] = (fg[0], fg[1], fg[2], 0)
+                            continue
+                        lum = 0.299 * r + 0.587 * g + 0.114 * b
+                        strength = max(0.0, min(1.0, (p95 - lum) / denom))
+                        px[x, y] = (fg[0], fg[1], fg[2], int(round(a * strength)))
+            return out
+
+    # Single-tone logo with existing transparency -> preserve alpha silhouette cleanly
+    for y in range(h):
+        for x in range(w):
+            _, _, _, a = px[x, y]
+            px[x, y] = (fg[0], fg[1], fg[2], a)
+    return out
+
+
+def process_custom_watermark(img_rgba: Image.Image, theme: str, cfg: WatermarkConfig) -> Image.Image:
+    """Process any source image into a clean, sized RGBA watermark layer."""
+    key = (
+        id(img_rgba),
+        img_rgba.size,
+        theme,
+        cfg.remove_bg,
+        cfg.bg_mode,
+        round(cfg.bg_tolerance, 1),
+        round(cfg.bg_feather, 1),
+        cfg.trim,
+        cfg.mono,
+        cfg.shape,
+    )
+    if key in _WM_PROC_CACHE:
+        return _WM_PROC_CACHE[key].copy()
+
+    work = img_rgba.convert("RGBA")
+    max_dim = 640
+    if max(work.size) > max_dim:
+        work.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
+
+    if cfg.remove_bg:
+        work = _remove_bg_flood_fill(work, cfg.bg_mode, cfg.bg_tolerance, cfg.bg_feather)
+
+    if cfg.trim:
+        work = _trim_transparent(work)
+
+    if cfg.shape in ("circle", "rounded"):
+        work = _apply_shape_mask(work, cfg.shape, theme)
+
+    if cfg.mono:
+        work = _apply_mono_stamp(work, theme)
+
+    _WM_PROC_CACHE[key] = work
+    return work.copy()
+
+
+def _fit_size(src_w: int, src_h: int, max_w: float, max_h: float) -> Tuple[int, int]:
+    if src_w <= 0 or src_h <= 0:
+        return (1, 1)
+    ratio = min(max_w / float(src_w), max_h / float(src_h))
+    return (max(1, int(round(src_w * ratio))), max(1, int(round(src_h * ratio))))
+
+
+def _scale_alpha(img_rgba: Image.Image, factor: float) -> Image.Image:
+    f = max(0.0, min(1.0, factor))
+    if f >= 0.999:
+        return img_rgba
+    out = img_rgba.copy()
+    a = out.split()[3].point(lambda v: int(round(v * f)))
+    out.putalpha(a)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Emblem & Badge Drawing
+# ---------------------------------------------------------------------------
+
 def draw_chamfer_t(
     draw: ImageDraw.ImageDraw,
     ox: float,
@@ -237,6 +781,17 @@ def _effective_opacity(style: str, opacity: Optional[float]) -> float:
     return 0.18 if style == "tiled" else 0.90
 
 
+def _resolve_labels(cfg: WatermarkConfig) -> Tuple[str, str]:
+    """Return (title, subtitle) strings according to default vs custom watermark mode."""
+    if cfg.watermark:
+        title = (cfg.brand_text or "").strip()
+        subtitle = (cfg.subtitle or "").strip()
+        return (title, subtitle)
+    title = (cfg.brand_text or "").strip() or BRAND
+    subtitle = (cfg.subtitle if cfg.subtitle is not None else f"© {cfg.year} · All rights reserved").strip()
+    return (title, subtitle)
+
+
 def _render_single_badge(
     w: int,
     h: int,
@@ -244,24 +799,76 @@ def _render_single_badge(
     theme: str,
     scale: float,
     opacity: float,
+    title: str,
     subtitle: str,
     font_bold_path: Optional[str],
     font_reg_path: Optional[str],
+    custom_emblem: Optional[Image.Image] = None,
 ) -> Image.Image:
     """Render pill, minimal, or lockup badge as an RGBA layer using 4x supersampling."""
     pal = PALETTES[theme]
     S = 4
     u = max(0.35, min(w, h) / 576.0) * max(0.25, scale)
     tmp_draw = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+    has_title = bool(title.strip())
     has_sub = bool(subtitle.strip())
+    is_image_only = custom_emblem is not None and not has_title and not has_sub
 
     def build_for_u(curr_u: float) -> Image.Image:
+        # Image-only custom watermark mode
+        if is_image_only and custom_emblem is not None:
+            if style == "lockup":
+                em_w, em_h = _fit_size(custom_emblem.width, custom_emblem.height, 96 * curr_u * S, 96 * curr_u * S)
+                pad_x = int(round(14 * curr_u * S))
+                pad_y = int(round(14 * curr_u * S))
+                radius = int(round(14 * curr_u * S))
+            elif style == "pill":
+                em_w, em_h = _fit_size(custom_emblem.width, custom_emblem.height, 136 * curr_u * S, 44 * curr_u * S)
+                pad_x = int(round(14 * curr_u * S))
+                pad_y = int(round(9 * curr_u * S))
+                radius = -1  # capsule
+            else:  # minimal
+                em_w, em_h = _fit_size(custom_emblem.width, custom_emblem.height, 148 * curr_u * S, 62 * curr_u * S)
+                pad_x = int(round(4 * curr_u * S))
+                pad_y = int(round(4 * curr_u * S))
+                radius = 0
+
+            cw = em_w + pad_x * 2
+            ch = em_h + pad_y * 2
+            layer = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+            d = ImageDraw.Draw(layer)
+            if style in ("pill", "lockup"):
+                bg_alpha = (204 if theme == "light" else 178) * opacity
+                border_alpha = 215 * opacity
+                border_w = max(1, int(round(1.0 * curr_u * S)))
+                r = (ch // 2) if radius < 0 else radius
+                d.rounded_rectangle(
+                    [0, 0, cw - 1, ch - 1],
+                    radius=r,
+                    fill=_rgba(pal["bg"], bg_alpha),
+                    outline=_rgba(pal["border"], border_alpha),
+                    width=border_w,
+                )
+
+            stamp = _scale_alpha(custom_emblem.resize((em_w, em_h), Image.Resampling.LANCZOS), opacity)
+            layer.alpha_composite(stamp, ((cw - em_w) // 2, (ch - em_h) // 2))
+            return layer.resize((max(1, cw // S), max(1, ch // S)), Image.Resampling.LANCZOS)
+
         if style == "lockup":
-            em = int(round(46 * curr_u * S))
+            em_h_target = int(round(46 * curr_u * S))
+            if custom_emblem is not None:
+                em_w, em_h = _fit_size(custom_emblem.width, custom_emblem.height, em_h_target * 2.2, em_h_target)
+            else:
+                em_w, em_h = em_h_target, em_h_target
+
             f_brand = find_font(True, int(round(16 * curr_u * S)), font_bold_path)
             f_sub = find_font(False, int(round(8.5 * curr_u * S)), font_reg_path)
-            b_box = _measure_text(tmp_draw, BRAND, f_brand)
-            bw, bh = b_box[2] - b_box[0], b_box[3] - b_box[1]
+            if has_title:
+                b_box = _measure_text(tmp_draw, title, f_brand)
+                bw, bh = b_box[2] - b_box[0], b_box[3] - b_box[1]
+            else:
+                b_box = (0, 0, 0, 0)
+                bw, bh = 0, 0
             if has_sub:
                 s_box = _measure_text(tmp_draw, subtitle, f_sub)
                 sw, sh = s_box[2] - s_box[0], s_box[3] - s_box[1]
@@ -271,12 +878,12 @@ def _render_single_badge(
 
             pad_x = int(round(18 * curr_u * S))
             pad_y = int(round(12 * curr_u * S))
-            gap_em = int(round(6 * curr_u * S))
-            gap_sub = int(round(4 * curr_u * S)) if has_sub else 0
+            gap_em = int(round(6 * curr_u * S)) if (has_title or has_sub) else 0
+            gap_sub = int(round(4 * curr_u * S)) if (has_title and has_sub) else 0
 
-            content_w = max(em, bw, sw)
+            content_w = max(em_w, bw, sw)
             cw = content_w + pad_x * 2
-            ch = pad_y * 2 + em + gap_em + bh + (gap_sub + sh if has_sub else 0)
+            ch = pad_y * 2 + em_h + gap_em + bh + gap_sub + sh
             radius = int(round(14 * curr_u * S))
 
             layer = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
@@ -294,40 +901,53 @@ def _render_single_badge(
 
             fg_alpha = 255 * opacity
             muted_alpha = 215 * opacity
-            em_x = (cw - em) / 2.0
+            em_x = int(round((cw - em_w) / 2.0))
             em_y = pad_y
-            draw_chamfer_t(
-                d,
-                em_x,
-                em_y,
-                em,
-                _rgba(pal["fg"], fg_alpha),
-                _rgba(pal["accent"], fg_alpha),
-            )
+            if custom_emblem is not None:
+                stamp = _scale_alpha(custom_emblem.resize((em_w, em_h), Image.Resampling.LANCZOS), opacity)
+                layer.alpha_composite(stamp, (em_x, em_y))
+            else:
+                draw_chamfer_t(
+                    d,
+                    em_x,
+                    em_y,
+                    em_h,
+                    _rgba(pal["fg"], fg_alpha),
+                    _rgba(pal["accent"], fg_alpha),
+                )
 
-            bx = (cw - bw) / 2.0 - b_box[0]
-            by = em_y + em + gap_em - b_box[1]
-            d.text((bx, by), BRAND, font=f_brand, fill=_rgba(pal["fg"], fg_alpha))
-
+            cur_y = em_y + em_h + gap_em
+            if has_title:
+                bx = (cw - bw) / 2.0 - b_box[0]
+                d.text((bx, cur_y - b_box[1]), title, font=f_brand, fill=_rgba(pal["fg"], fg_alpha))
+                cur_y += bh + gap_sub
             if has_sub:
                 sx = (cw - sw) / 2.0 - s_box[0]
-                sy = em_y + em + gap_em + bh + gap_sub - s_box[1]
-                d.text((sx, sy), subtitle, font=f_sub, fill=_rgba(pal["muted"], muted_alpha))
+                d.text((sx, cur_y - s_box[1]), subtitle, font=f_sub, fill=_rgba(pal["muted"], muted_alpha))
 
             return layer.resize((max(1, cw // S), max(1, ch // S)), Image.Resampling.LANCZOS)
 
         # pill or minimal (horizontal layout)
-        if has_sub:
-            em = int(round(32 * curr_u * S))
+        if has_sub and has_title:
+            em_h_target = int(round(32 * curr_u * S))
             f_brand = find_font(True, int(round(15.5 * curr_u * S)), font_bold_path)
             f_sub = find_font(False, int(round(8.8 * curr_u * S)), font_reg_path)
         else:
-            em = int(round(28 * curr_u * S))
+            em_h_target = int(round(28 * curr_u * S))
             f_brand = find_font(True, int(round(16 * curr_u * S)), font_bold_path)
-            f_sub = find_font(False, int(round(8.8 * curr_u * S)), font_reg_path)
+            f_sub = find_font(False, int(round(10.0 * curr_u * S)), font_reg_path)
 
-        b_box = _measure_text(tmp_draw, BRAND, f_brand)
-        bw, bh = b_box[2] - b_box[0], b_box[3] - b_box[1]
+        if custom_emblem is not None:
+            em_w, em_h = _fit_size(custom_emblem.width, custom_emblem.height, em_h_target * 2.4, em_h_target)
+        else:
+            em_w, em_h = em_h_target, em_h_target
+
+        if has_title:
+            b_box = _measure_text(tmp_draw, title, f_brand)
+            bw, bh = b_box[2] - b_box[0], b_box[3] - b_box[1]
+        else:
+            b_box = (0, 0, 0, 0)
+            bw, bh = 0, 0
         if has_sub:
             s_box = _measure_text(tmp_draw, subtitle, f_sub)
             sw, sh = s_box[2] - s_box[0], s_box[3] - s_box[1]
@@ -335,8 +955,8 @@ def _render_single_badge(
             s_box = (0, 0, 0, 0)
             sw, sh = 0, 0
 
-        text_gap = int(round(3.5 * curr_u * S)) if has_sub else 0
-        text_block_h = bh + text_gap + (sh if has_sub else 0)
+        text_gap = int(round(3.5 * curr_u * S)) if (has_title and has_sub) else 0
+        text_block_h = bh + text_gap + sh
         text_block_w = max(bw, sw)
 
         if style == "pill":
@@ -350,8 +970,8 @@ def _render_single_badge(
             pad_y = int(round(6 * curr_u * S))
             gap = int(round(7 * curr_u * S))
 
-        inner_h = max(em, text_block_h)
-        cw = pad_l + em + gap + text_block_w + pad_r
+        inner_h = max(em_h, text_block_h)
+        cw = pad_l + em_w + gap + text_block_w + pad_r
         ch = inner_h + pad_y * 2
 
         layer = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
@@ -372,27 +992,33 @@ def _render_single_badge(
         fg_alpha = 255 * opacity
         muted_alpha = (225 if style == "pill" else 235) * opacity
 
-        em_y = (ch - em) / 2.0
-        draw_chamfer_t(
-            d,
-            pad_l,
-            em_y,
-            em,
-            _rgba(pal["fg"], fg_alpha),
-            _rgba(pal["accent"], fg_alpha),
-        )
+        em_y = int(round((ch - em_h) / 2.0))
+        if custom_emblem is not None:
+            stamp = _scale_alpha(custom_emblem.resize((em_w, em_h), Image.Resampling.LANCZOS), opacity)
+            layer.alpha_composite(stamp, (pad_l, em_y))
+        else:
+            draw_chamfer_t(
+                d,
+                pad_l,
+                em_y,
+                em_h,
+                _rgba(pal["fg"], fg_alpha),
+                _rgba(pal["accent"], fg_alpha),
+            )
 
-        tx_base = pad_l + em + gap
-        ty_start = (ch - text_block_h) / 2.0
-        d.text(
-            (tx_base - b_box[0], ty_start - b_box[1]),
-            BRAND,
-            font=f_brand,
-            fill=_rgba(pal["fg"], fg_alpha),
-        )
+        tx_base = pad_l + em_w + gap
+        ty_cur = (ch - text_block_h) / 2.0
+        if has_title:
+            d.text(
+                (tx_base - b_box[0], ty_cur - b_box[1]),
+                title,
+                font=f_brand,
+                fill=_rgba(pal["fg"], fg_alpha),
+            )
+            ty_cur += bh + text_gap
         if has_sub:
             d.text(
-                (tx_base - s_box[0], ty_start + bh + text_gap - s_box[1]),
+                (tx_base - s_box[0], ty_cur - s_box[1]),
                 subtitle,
                 font=f_sub,
                 fill=_rgba(pal["muted"] if style == "pill" else pal["fg"], muted_alpha),
@@ -415,8 +1041,10 @@ def _render_tiled_layer(
     scale: float,
     opacity: float,
     font_bold_path: Optional[str],
+    title: str = BRAND,
+    custom_emblem: Optional[Image.Image] = None,
 ) -> Image.Image:
-    """Render a diagonal -30 deg repeating Chamfer T + TongHub grid covering the full frame."""
+    """Render a diagonal -30 deg repeating emblem (+ optional title) grid covering the full frame."""
     pal = PALETTES[theme]
     short_edge = min(w, h)
     u = max(0.35, short_edge / 576.0) * max(0.3, scale)
@@ -424,34 +1052,53 @@ def _render_tiled_layer(
     diag = int(math.ceil(math.hypot(w, h) * 1.4))
     canvas = Image.new("RGBA", (diag, diag), (0, 0, 0, 0))
 
-    # Build a single supersampled tile stamp
     S = 2
-    em = int(round(26 * u * S))
-    f_brand = find_font(True, int(round(14 * u * S)), font_bold_path)
-    tmp_d = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
-    b_box = _measure_text(tmp_d, BRAND, f_brand)
-    bw, bh = b_box[2] - b_box[0], b_box[3] - b_box[1]
-    gap = int(round(6 * u * S))
-    stamp_w = em + gap + bw + int(round(8 * u * S))
-    stamp_h = max(em, bh) + int(round(8 * u * S))
+    eff_op = max(0.03, min(1.0, opacity))
+    alpha_val = 255 * eff_op
+    has_title = bool(title.strip())
 
-    stamp_hi = Image.new("RGBA", (stamp_w, stamp_h), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(stamp_hi)
-    alpha_val = 255 * max(0.03, min(1.0, opacity))
-    draw_chamfer_t(
-        sd,
-        0,
-        (stamp_h - em) / 2.0,
-        em,
-        _rgba(pal["fg"], alpha_val),
-        _rgba(pal["accent"], alpha_val),
-    )
-    sd.text(
-        (em + gap - b_box[0], (stamp_h - bh) / 2.0 - b_box[1]),
-        BRAND,
-        font=f_brand,
-        fill=_rgba(pal["fg"], alpha_val),
-    )
+    if custom_emblem is not None and not has_title:
+        em_w, em_h = _fit_size(custom_emblem.width, custom_emblem.height, 84 * u * S, 36 * u * S)
+        stamp_w = em_w + int(round(12 * u * S))
+        stamp_h = em_h + int(round(12 * u * S))
+        stamp_hi = Image.new("RGBA", (stamp_w, stamp_h), (0, 0, 0, 0))
+        em_scaled = _scale_alpha(custom_emblem.resize((em_w, em_h), Image.Resampling.LANCZOS), eff_op)
+        stamp_hi.alpha_composite(em_scaled, ((stamp_w - em_w) // 2, (stamp_h - em_h) // 2))
+    else:
+        em_h_target = int(round(26 * u * S))
+        if custom_emblem is not None:
+            em_w, em_h = _fit_size(custom_emblem.width, custom_emblem.height, em_h_target * 2.4, em_h_target)
+        else:
+            em_w, em_h = em_h_target, em_h_target
+        f_brand = find_font(True, int(round(14 * u * S)), font_bold_path)
+        tmp_d = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+        b_box = _measure_text(tmp_d, title or BRAND, f_brand)
+        bw, bh = b_box[2] - b_box[0], b_box[3] - b_box[1]
+        gap = int(round(6 * u * S))
+        stamp_w = em_w + gap + bw + int(round(8 * u * S))
+        stamp_h = max(em_h, bh) + int(round(8 * u * S))
+
+        stamp_hi = Image.new("RGBA", (stamp_w, stamp_h), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(stamp_hi)
+        if custom_emblem is not None:
+            em_scaled = _scale_alpha(custom_emblem.resize((em_w, em_h), Image.Resampling.LANCZOS), eff_op)
+            stamp_hi.alpha_composite(em_scaled, (0, (stamp_h - em_h) // 2))
+        else:
+            draw_chamfer_t(
+                sd,
+                0,
+                (stamp_h - em_h) / 2.0,
+                em_h,
+                _rgba(pal["fg"], alpha_val),
+                _rgba(pal["accent"], alpha_val),
+            )
+        sd.text(
+            (em_w + gap - b_box[0], (stamp_h - bh) / 2.0 - b_box[1]),
+            title or BRAND,
+            font=f_brand,
+            fill=_rgba(pal["fg"], alpha_val),
+        )
+
     stamp = stamp_hi.resize((max(1, stamp_w // S), max(1, stamp_h // S)), Image.Resampling.LANCZOS)
 
     step_x = int(stamp.width * 1.75)
@@ -513,7 +1160,6 @@ def _composite_with_shadow(base_rgba: Image.Image, badge: Image.Image, pos: Tupl
 
     shadow_rgb = (0, 0, 0) if theme == "dark" else (24, 24, 27)
     alpha_mask = badge.split()[3].point(lambda a: int(a * shadow_alpha / 255))
-    # Paste clipped cleanly
     sx, sy = pos[0], pos[1] + dy
     tmp = Image.new("RGBA", badge.size, (*shadow_rgb, 255))
     shadow.paste(tmp, (sx, sy), alpha_mask)
@@ -534,12 +1180,16 @@ def render_badge_layer(
     subtitle: str,
     font_bold_path: Optional[str] = None,
     font_reg_path: Optional[str] = None,
+    title: str = BRAND,
+    custom_emblem: Optional[Image.Image] = None,
 ) -> Image.Image:
     """Public helper returning either a full-canvas tiled layer or a cropped badge layer."""
     if style == "tiled":
-        return _render_tiled_layer(w, h, theme, scale, opacity, font_bold_path)
+        return _render_tiled_layer(w, h, theme, scale, opacity, font_bold_path, title=title, custom_emblem=custom_emblem)
     badge_style = "pill" if style == "both" else style
-    return _render_single_badge(w, h, badge_style, theme, scale, opacity, subtitle, font_bold_path, font_reg_path)
+    return _render_single_badge(
+        w, h, badge_style, theme, scale, opacity, title, subtitle, font_bold_path, font_reg_path, custom_emblem=custom_emblem
+    )
 
 
 def _resolve_output_path(
@@ -574,9 +1224,12 @@ def _resolve_output_path(
 
 
 def apply_watermark(src_path: Path, dst_path: Path, cfg: WatermarkConfig) -> Dict[str, object]:
-    """Apply the TongHub watermark and metadata to src_path, writing to dst_path."""
-    subtitle = cfg.subtitle if cfg.subtitle is not None else f"© {cfg.year} · All rights reserved"
+    """Apply the TongHub or custom image watermark and metadata to src_path -> dst_path."""
+    title, subtitle = _resolve_labels(cfg)
     eff_opacity = _effective_opacity(cfg.style, cfg.opacity)
+    raw_custom_wm: Optional[Image.Image] = None
+    if cfg.watermark:
+        raw_custom_wm = resolve_watermark_source(cfg.watermark, base_dir=cfg.config_dir)
 
     with Image.open(src_path) as raw_img:
         orig_exif = raw_img.getexif()
@@ -598,15 +1251,21 @@ def apply_watermark(src_path: Path, dst_path: Path, cfg: WatermarkConfig) -> Dic
             resolved_theme, detected_lum = detect_region_theme(img_rgb, (0, 0, w, h), "tiled")
         else:
             detected_lum = region_luminance(img_rgb, (0, 0, w, h))
-        tiled = render_badge_layer(w, h, "tiled", resolved_theme, cfg.scale, eff_opacity, "", cfg.font_bold, cfg.font_regular)
+        emblem = process_custom_watermark(raw_custom_wm, resolved_theme, cfg) if raw_custom_wm is not None else None
+        tiled = render_badge_layer(
+            w, h, "tiled", resolved_theme, cfg.scale, eff_opacity, "",
+            cfg.font_bold, cfg.font_regular, title=title, custom_emblem=emblem,
+        )
         out_rgba = Image.alpha_composite(base_rgba, tiled)
     else:
         badge_style = "pill" if cfg.style == "both" else cfg.style
         probe_theme = "dark" if resolved_theme == "auto" else resolved_theme
+        probe_emblem = process_custom_watermark(raw_custom_wm, probe_theme, cfg) if raw_custom_wm is not None else None
 
         # Probe badge size first so auto-theme inspects the exact landing rectangle
         badge = render_badge_layer(
-            w, h, badge_style, probe_theme, cfg.scale, eff_opacity, subtitle, cfg.font_bold, cfg.font_regular
+            w, h, badge_style, probe_theme, cfg.scale, eff_opacity, subtitle,
+            cfg.font_bold, cfg.font_regular, title=title, custom_emblem=probe_emblem,
         )
         pos = compute_position(w, h, badge.width, badge.height, cfg.pos, margin_px)
         box = (pos[0], pos[1], pos[0] + badge.width, pos[1] + badge.height)
@@ -614,8 +1273,10 @@ def apply_watermark(src_path: Path, dst_path: Path, cfg: WatermarkConfig) -> Dic
         if resolved_theme == "auto":
             resolved_theme, detected_lum = detect_region_theme(img_rgb, box, cfg.style)
             if resolved_theme != probe_theme:
+                final_emblem = process_custom_watermark(raw_custom_wm, resolved_theme, cfg) if raw_custom_wm is not None else None
                 badge = render_badge_layer(
-                    w, h, badge_style, resolved_theme, cfg.scale, eff_opacity, subtitle, cfg.font_bold, cfg.font_regular
+                    w, h, badge_style, resolved_theme, cfg.scale, eff_opacity, subtitle,
+                    cfg.font_bold, cfg.font_regular, title=title, custom_emblem=final_emblem,
                 )
         else:
             detected_lum = region_luminance(img_rgb, box)
@@ -623,8 +1284,12 @@ def apply_watermark(src_path: Path, dst_path: Path, cfg: WatermarkConfig) -> Dic
         out_rgba = base_rgba
         if cfg.style == "both":
             tiled_theme, _ = detect_region_theme(img_rgb, (0, 0, w, h), "tiled") if cfg.theme == "auto" else (resolved_theme, 0.0)
+            tiled_emblem = process_custom_watermark(raw_custom_wm, tiled_theme, cfg) if raw_custom_wm is not None else None
             tiled_opacity = min(eff_opacity * 0.22, 0.20)
-            tiled = render_badge_layer(w, h, "tiled", tiled_theme, cfg.scale, tiled_opacity, "", cfg.font_bold, cfg.font_regular)
+            tiled = render_badge_layer(
+                w, h, "tiled", tiled_theme, cfg.scale, tiled_opacity, "",
+                cfg.font_bold, cfg.font_regular, title=title, custom_emblem=tiled_emblem,
+            )
             out_rgba = Image.alpha_composite(out_rgba, tiled)
 
         out_rgba = _composite_with_shadow(out_rgba, badge, pos, resolved_theme, badge_style, u)
@@ -632,15 +1297,16 @@ def apply_watermark(src_path: Path, dst_path: Path, cfg: WatermarkConfig) -> Dic
     dst_path.parent.mkdir(parents=True, exist_ok=True)
     ext = dst_path.suffix.lower()
 
-    copyright_text = f"Copyright (c) {cfg.year} {BRAND}. All rights reserved."
-    desc_text = f"Branded by {BRAND} ({cfg.style})"
+    effective_author = (cfg.author or "").strip() or (cfg.brand_text or "").strip() or BRAND
+    copyright_text = f"Copyright (c) {cfg.year} {effective_author}. All rights reserved."
+    desc_text = f"Watermarked with {BRAND} ({cfg.style})"
     software_text = f"{BRAND} Auto Watermark v{VERSION}"
 
     exif = orig_exif
     if cfg.embed_exif:
         if 0x0112 in exif:
             del exif[0x0112]  # already transposed
-        exif[0x013B] = BRAND
+        exif[0x013B] = effective_author
         exif[0x8298] = copyright_text
         exif[0x010E] = desc_text
         exif[0x0131] = software_text
@@ -664,8 +1330,8 @@ def apply_watermark(src_path: Path, dst_path: Path, cfg: WatermarkConfig) -> Dic
         out_img = out_rgba if has_alpha else out_rgba.convert("RGB")
         pnginfo = PngImagePlugin.PngInfo()
         if cfg.embed_exif:
-            pnginfo.add_text("Author", BRAND)
-            pnginfo.add_text("Brand", BRAND)
+            pnginfo.add_text("Author", effective_author)
+            pnginfo.add_text("Brand", effective_author)
             pnginfo.add_text("Copyright", copyright_text)
             pnginfo.add_text("Description", desc_text)
             pnginfo.add_text("Software", software_text)
@@ -693,6 +1359,8 @@ def apply_watermark(src_path: Path, dst_path: Path, cfg: WatermarkConfig) -> Dic
         "luminance": round(detected_lum, 1) if detected_lum is not None else None,
         "opacity": round(eff_opacity, 2),
         "exif": cfg.embed_exif,
+        "author": effective_author,
+        "watermark_source": cfg.watermark or "tonghub-default",
         "bytes": dst_path.stat().st_size,
     }
 
@@ -788,7 +1456,6 @@ def watch_directory(
                 if processed_state.get(key) == sig:
                     continue
 
-                # Require file size stability across two consecutive polls (skip partial copies)
                 prev_sig = pending_sizes.get(key)
                 if prev_sig != sig or st.st_size == 0:
                     pending_sizes[key] = sig
@@ -813,7 +1480,6 @@ def watch_directory(
                     sys.stderr.write(f"[ERR] {src}: {exc}\n")
                     sys.stderr.flush()
 
-            # Drop vanished pending entries
             for k in list(pending_sizes.keys()):
                 if k not in current_keys:
                     pending_sizes.pop(k, None)
@@ -848,6 +1514,26 @@ def load_config_defaults(config_path: Path) -> Dict[str, object]:
         "interval",
         "font_bold",
         "font_regular",
+        "watermark",
+        "remove_bg",
+        "bg_mode",
+        "bg_tolerance",
+        "bg_feather",
+        "trim",
+        "mono",
+        "shape",
+        "brand_text",
+        "author",
+    }
+    aliases = {
+        "format": "out_format",
+        "watermark_remove_bg": "remove_bg",
+        "watermark_bg_mode": "bg_mode",
+        "watermark_bg_tolerance": "bg_tolerance",
+        "watermark_bg_feather": "bg_feather",
+        "watermark_trim": "trim",
+        "watermark_mono": "mono",
+        "watermark_shape": "shape",
     }
     mapped: Dict[str, object] = {}
     for key, val in raw.items():
@@ -855,17 +1541,25 @@ def load_config_defaults(config_path: Path) -> Dict[str, object]:
             continue
         if key in direct_keys:
             mapped[key] = val
-        elif key == "format":
-            mapped["out_format"] = val
+        elif key in aliases:
+            mapped[aliases[key]] = val
         elif key == "embed_exif":
             mapped["no_exif"] = not bool(val)
+
+    # Empty string watermark treated as default TongHub
+    if not mapped.get("watermark"):
+        mapped["watermark"] = None
+    # When custom watermark has show_label=False explicitly, suppress brand_text & subtitle
+    if mapped.get("watermark") and raw.get("show_label") is False:
+        mapped["brand_text"] = ""
+        mapped["subtitle"] = ""
     return mapped
 
 
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog=TOOL_NAME,
-        description=f"{BRAND} Auto Watermark CLI — Chamfer T brand stamping with auto-contrast & EXIF metadata.",
+        description=f"{BRAND} Auto Watermark CLI — Chamfer T or custom image-to-watermark with auto-contrast & EXIF.",
     )
     ap.add_argument("inputs", nargs="+", type=Path, help="Input image file(s) or directory(ies)")
     ap.add_argument("-o", "--output", type=Path, default=None, help="Output file (single input) or directory (batch/watch)")
@@ -905,7 +1599,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--subtitle",
         type=str,
         default=None,
-        help='Optional subtitle under TongHub (default: "© <year> · All rights reserved"; pass "" to hide)',
+        help='Optional subtitle under brand text (default for TongHub: "© <year> · All rights reserved"; custom default: "")',
     )
     ap.add_argument("--year", type=int, default=datetime.datetime.now().year, help="Copyright year")
     ap.add_argument(
@@ -925,6 +1619,30 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--interval", type=float, default=2.0, help="Watch poll interval in seconds (default: 2.0)")
     ap.add_argument("--font-bold", type=str, default=None, help="Override path to bold TTF/OTF font")
     ap.add_argument("--font-regular", type=str, default=None, help="Override path to regular TTF/OTF font")
+
+    # v1.1.0 custom image-to-watermark arguments
+    wm = ap.add_argument_group("custom watermark options")
+    wm.add_argument("--watermark", type=str, default=None, help="Local image path or http(s) URL to use as watermark")
+    wm.add_argument("--remove-bg", action="store_true", default=False, help="Remove edge-connected solid background")
+    wm.add_argument("--bg-mode", choices=("auto", "white", "black"), default="auto", help="Background color detection mode")
+    wm.add_argument("--bg-tolerance", type=float, default=38.0, help="Background color distance tolerance 0..100 (default: 38)")
+    wm.add_argument("--bg-feather", type=float, default=12.0, help="Background edge feathering 0..30 (default: 12)")
+    wm.add_argument(
+        "--trim",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Auto-trim transparent padding around custom watermark (default: enabled)",
+    )
+    wm.add_argument("--mono", action="store_true", default=False, help="Convert custom watermark to adaptive monochrome stamp")
+    wm.add_argument(
+        "--shape",
+        choices=("none", "rounded", "circle"),
+        default="none",
+        help="Optional seal mask shape for custom watermark (default: none)",
+    )
+    wm.add_argument("--brand-text", type=str, default=None, help="Optional title text paired with custom watermark")
+    wm.add_argument("--author", type=str, default=None, help="Override EXIF/PNG Artist & Copyright owner name")
+
     ap.add_argument("--json", dest="as_json", action="store_true", help="Emit JSON summary on stdout")
     ap.add_argument("-q", "--quiet", action="store_true", help="Suppress non-error stderr logs")
     ap.add_argument("--version", action="version", version=f"{TOOL_NAME} v{VERSION} — {BRAND}")
@@ -937,8 +1655,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     pre_args, _ = pre.parse_known_args(argv)
 
     ap = build_parser()
+    config_dir: Optional[Path] = None
     if pre_args.config is not None:
-        cfg_path = pre_args.config.expanduser()
+        cfg_path = pre_args.config.expanduser().resolve()
+        config_dir = cfg_path.parent
         try:
             mapped = load_config_defaults(cfg_path)
         except Exception as exc:
@@ -968,6 +1688,17 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         embed_exif=not args.no_exif,
         font_bold=args.font_bold,
         font_regular=args.font_regular,
+        watermark=args.watermark or None,
+        remove_bg=bool(args.remove_bg),
+        bg_mode=args.bg_mode,
+        bg_tolerance=float(args.bg_tolerance),
+        bg_feather=float(args.bg_feather),
+        trim=bool(args.trim),
+        mono=bool(args.mono),
+        shape=args.shape,
+        brand_text=args.brand_text,
+        author=args.author,
+        config_dir=config_dir,
     )
 
     if args.watch:

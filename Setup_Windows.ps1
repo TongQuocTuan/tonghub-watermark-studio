@@ -87,6 +87,7 @@ if ($LASTEXITCODE -ne 0) {
 # Tạo sẵn inbox & output
 New-Item -ItemType Directory -Force -Path (Join-Path $AppDir "inbox") | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $AppDir "output") | Out-Null
+New-Item -ItemType Directory -Force -Path (Join-Path $AppDir "watermarks") | Out-Null
 
 # Tạo đúng 2 shortcut trên Desktop (gắn icon assets\tonghub.ico)
 $desktop = [Environment]::GetFolderPath("Desktop")
