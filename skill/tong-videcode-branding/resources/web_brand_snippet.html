@@ -1,0 +1,204 @@
+<!--
+  TongHub — Drop-in Nothing/Braun-Style Web Portal / Web App Footer & Tier-2 About Modal
+  Zero external dependencies. Adapts automatically to Light & Dark themes.
+  Usage:
+    1. Paste this snippet right before </body>.
+    2. Set data-project, data-version, data-license, and optional data-api="/api/info" on #ts-brand-footer.
+-->
+<style>
+  .ts-brand-footer {
+    --ts-bg: #09090b;
+    --ts-surface: #111114;
+    --ts-border: #27272a;
+    --ts-fg: #fafafa;
+    --ts-muted: #a1a1aa;
+    --ts-trace: #ffffff;
+    --ts-accent: #f97316;
+    font-family: "Be Vietnam Pro", "Inter", system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    margin-top: 24px;
+    border-top: 1px solid var(--ts-border);
+    color: var(--ts-muted);
+    font-size: 13px;
+  }
+  @media (prefers-color-scheme: light) {
+    .ts-brand-footer, .ts-about-dialog {
+      --ts-bg: #fafafa;
+      --ts-surface: #ffffff;
+      --ts-border: #e4e4e7;
+      --ts-fg: #09090b;
+      --ts-muted: #52525b;
+      --ts-trace: #09090b;
+      --ts-accent: #ea580c;
+    }
+  }
+  .ts-brand-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .ts-brand-name {
+    color: var(--ts-fg);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .ts-ver-btn {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: var(--ts-fg);
+    background: var(--ts-surface);
+    border: 1px solid var(--ts-border);
+    border-radius: 999px;
+    padding: 3px 10px;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+  .ts-ver-btn:hover {
+    border-color: var(--ts-accent);
+  }
+  .ts-about-dialog {
+    --ts-bg: #09090b;
+    --ts-surface: #111114;
+    --ts-border: #27272a;
+    --ts-fg: #fafafa;
+    --ts-muted: #a1a1aa;
+    --ts-trace: #ffffff;
+    --ts-accent: #f97316;
+    padding: 0;
+    border: 1px solid var(--ts-border);
+    border-radius: 16px;
+    background: var(--ts-surface);
+    color: var(--ts-fg);
+    width: min(400px, calc(100vw - 32px));
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    font-family: "Be Vietnam Pro", "Inter", system-ui, -apple-system, sans-serif;
+  }
+  .ts-about-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(4px);
+  }
+  .ts-about-body { padding: 18px; }
+  .ts-about-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--ts-border);
+  }
+  .ts-about-id { display: flex; align-items: center; gap: 12px; }
+  .ts-about-close {
+    background: transparent;
+    border: 1px solid var(--ts-border);
+    color: var(--ts-muted);
+    border-radius: 8px;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+    font-size: 15px;
+  }
+  .ts-about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 14px;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 12px;
+  }
+  .ts-about-cell {
+    background: var(--ts-bg);
+    border: 1px solid var(--ts-border);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .ts-about-label { color: var(--ts-muted); font-size: 11px; text-transform: uppercase; }
+  .ts-about-val { color: var(--ts-fg); margin-top: 2px; word-break: break-word; }
+</style>
+
+<footer id="ts-brand-footer" class="ts-brand-footer"
+        data-project="ESP32-Device"
+        data-version="1.0.0"
+        data-chip="ESP32"
+        data-license="MIT"
+        data-api="">
+  <div class="ts-brand-left">
+    <svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M 14 10 H 38 V 50 L 34 54 H 26 V 22 H 10 V 14 Z" fill="var(--ts-trace)"/>
+      <circle cx="48" cy="16" r="6.2" fill="var(--ts-accent)"/>
+    </svg>
+    <span>Custom build by <strong class="ts-brand-name">TongHub</strong> · <span id="ts-footer-proj">ESP32-Device</span></span>
+  </div>
+  <button id="ts-open-about" class="ts-ver-btn" type="button" title="Thông tin hệ thống / About">v1.0.0</button>
+</footer>
+
+<dialog id="ts-about-dialog" class="ts-about-dialog" aria-label="Thông tin hệ thống TongHub">
+  <div class="ts-about-body">
+    <div class="ts-about-hdr">
+      <div class="ts-about-id">
+        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M 14 10 H 38 V 50 L 34 54 H 26 V 22 H 10 V 14 Z" fill="var(--ts-trace)"/>
+          <circle cx="48" cy="16" r="6.2" fill="var(--ts-accent)"/>
+        </svg>
+        <div>
+          <div class="ts-brand-name" style="font-size:15px">TongHub</div>
+          <div id="ts-about-sub" style="font-size:12px;color:var(--ts-muted)">ESP32-Device · v1.0.0</div>
+        </div>
+      </div>
+      <button id="ts-close-about" class="ts-about-close" type="button" aria-label="Đóng">×</button>
+    </div>
+    <div class="ts-about-grid">
+      <div class="ts-about-cell"><div class="ts-about-label">Chip</div><div id="ts-a-chip" class="ts-about-val">ESP32</div></div>
+      <div class="ts-about-cell"><div class="ts-about-label">Build</div><div id="ts-a-build" class="ts-about-val">—</div></div>
+      <div class="ts-about-cell"><div class="ts-about-label">Git SHA</div><div id="ts-a-sha" class="ts-about-val">—</div></div>
+      <div class="ts-about-cell"><div class="ts-about-label">License</div><div id="ts-a-lic" class="ts-about-val">MIT</div></div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  (function () {
+    const f = document.getElementById("ts-brand-footer");
+    const dlg = document.getElementById("ts-about-dialog");
+    const btn = document.getElementById("ts-open-about");
+    const cls = document.getElementById("ts-close-about");
+    if (!f || !dlg || !btn) return;
+
+    const state = {
+      project: f.dataset.project || "ESP32-Device",
+      version: f.dataset.version || "1.0.0",
+      chip: f.dataset.chip || "ESP32",
+      build_date: "—",
+      git_sha: "—",
+      license: f.dataset.license || "MIT"
+    };
+
+    function render() {
+      document.getElementById("ts-footer-proj").textContent = state.project;
+      btn.textContent = "v" + state.version;
+      document.getElementById("ts-about-sub").textContent = state.project + " · v" + state.version;
+      document.getElementById("ts-a-chip").textContent = state.chip;
+      document.getElementById("ts-a-build").textContent = state.build_date;
+      document.getElementById("ts-a-sha").textContent = state.git_sha;
+      document.getElementById("ts-a-lic").textContent = state.license;
+    }
+
+    render();
+    btn.addEventListener("click", async () => {
+      if (f.dataset.api) {
+        try {
+          const res = await fetch(f.dataset.api);
+          if (res.ok) Object.assign(state, await res.json());
+          render();
+        } catch (_) {}
+      }
+      dlg.showModal();
+    });
+    if (cls) cls.addEventListener("click", () => dlg.close());
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  })();
+</script>

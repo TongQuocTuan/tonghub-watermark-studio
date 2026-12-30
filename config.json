@@ -1,0 +1,15 @@
+{
+  "style": "pill",
+  "pos": "bottom-left",
+  "theme": "auto",
+  "scale": 1.0,
+  "opacity": 0.9,
+  "margin": 2.8,
+  "subtitle": "© 2026 · All rights reserved",
+  "format": "same",
+  "quality": 95,
+  "suffix": "_tonghub",
+  "embed_exif": true,
+  "overwrite": false,
+  "interval": 2.0
+}
