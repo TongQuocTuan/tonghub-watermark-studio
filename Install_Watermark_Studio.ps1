@@ -4,17 +4,27 @@
     Cài đặt / cập nhật TongHub Watermark Studio từ GitHub vào D:\Tools\Watermark Studio (hỗ trợ chạy trực tiếp qua irm | iex).
 #>
 param(
-    [string]$InstallDir = "D:\Tools\Watermark Studio",
+    [string]$InstallDir = "",
     [string]$RepoUrl = "https://github.com/TongQuocTuan/tonghub-watermark-studio.git"
 )
 
 $ErrorActionPreference = "Stop"
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
+if ([string]::IsNullOrWhiteSpace($InstallDir)) {
+    if (Test-Path "D:\") {
+        $InstallDir = "D:\Tools\Watermark Studio"
+    } else {
+        $InstallDir = Join-Path $env:LOCALAPPDATA "TongHub\Watermark Studio"
+    }
+}
+
 Write-Host ""
-Write-Host "=== Cài đặt TongHub Watermark Studio ===" -ForegroundColor DarkYellow
+Write-Host "=== Cài đặt TongHub Watermark Studio v1.3.0 ===" -ForegroundColor DarkYellow
 Write-Host "Nguồn : $RepoUrl" -ForegroundColor Gray
 Write-Host "Đích  : $InstallDir" -ForegroundColor Gray
 
-# 1. Kiểm tra ổ đĩa đích (ví dụ D:\)
+# 1. Kiểm tra ổ đĩa đích
 $driveRoot = [System.IO.Path]::GetPathRoot($InstallDir)
 if ([string]::IsNullOrWhiteSpace($driveRoot) -or -not (Test-Path $driveRoot)) {
     Write-Host "[LỖI] Không tìm thấy ổ đĩa '$driveRoot'. Bạn có thể chạy lại với tham số -InstallDir <đường_dẫn_khác>." -ForegroundColor Red
@@ -33,7 +43,7 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
         }
     }
     if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
-        Write-Host "[LỖI] Chưa có Git trong PATH. Vui lòng cài Git (hoặc mở lại PowerShell sau khi cài) rồi thử lại." -ForegroundColor Red
+        Write-Host "[LỖI] Chưa có Git trong PATH. Vui lòng cài Git (hoặc tải file .ZIP từ GitHub Releases) rồi thử lại." -ForegroundColor Red
         exit 1
     }
 }
@@ -79,9 +89,9 @@ if (Test-Path $gitDir) {
     }
 }
 
-# 4. Chạy Setup_Windows.ps1
+# 4. Chạy Setup_Windows.ps1 ở chế độ tại chỗ (-InPlace)
 $setupScript = Join-Path $InstallDir "Setup_Windows.ps1"
 if (-not (Test-Path $setupScript)) {
     throw "Không tìm thấy Setup_Windows.ps1 trong '$InstallDir'."
 }
-& $setupScript
+& $setupScript -InPlace

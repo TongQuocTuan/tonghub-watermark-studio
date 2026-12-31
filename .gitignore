@@ -4,6 +4,12 @@ __pycache__/
 *.py[cod]
 *$py.class
 
+# Build / packaging artifacts
+dist/
+build/
+*.spec.bak
+packaging/output/
+
 # User working directories (keep structure)
 inbox/*
 !inbox/.gitkeep

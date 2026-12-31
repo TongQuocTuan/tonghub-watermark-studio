@@ -31,14 +31,20 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 APP_ID = "tonghub-watermark-studio"
-VERSION = "1.2.0"
-APP_DIR = Path(__file__).resolve().parent
+VERSION = "1.3.0"
+APP_DIR = (
+    Path(sys.executable).resolve().parent
+    if getattr(sys, "frozen", False)
+    else Path(__file__).resolve().parent
+)
 HTML_PATH = APP_DIR / "tonghub_watermark_studio.html"
+GUIDE_PATH = APP_DIR / "HUONG_DAN_WINDOWS11.html"
 WM_DIR = APP_DIR / "watermarks"
 CONFIG_PATH = APP_DIR / "config.json"
 MAX_UPLOAD_BYTES = 15 * 1024 * 1024
 
-sys.path.insert(0, str(APP_DIR))
+if not getattr(sys, "frozen", False) and str(APP_DIR) not in sys.path:
+    sys.path.insert(0, str(APP_DIR))
 try:
     from PIL import Image
     import tonghub_watermark as wm_engine
@@ -216,6 +222,13 @@ class StudioHandler(http.server.BaseHTTPRequestHandler):
                 self._send_json(404, {"error": "tonghub_watermark_studio.html not found"})
                 return
             self._send_bytes(200, HTML_PATH.read_bytes(), "text/html; charset=utf-8")
+            return
+
+        if route in ("/guide", "/HUONG_DAN_WINDOWS11.html"):
+            if not GUIDE_PATH.is_file():
+                self._send_json(404, {"error": "HUONG_DAN_WINDOWS11.html not found"})
+                return
+            self._send_bytes(200, GUIDE_PATH.read_bytes(), "text/html; charset=utf-8")
             return
 
         if route == "/api/health":

@@ -47,12 +47,17 @@ except ImportError as exc:
     raise SystemExit(2) from exc
 
 TOOL_NAME = "tonghub-watermark"
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 BRAND = "TongHub"
 USER_AGENT = f"TongHub-Watermark-Studio/{VERSION}"
 
+_APP_DIR = (
+    Path(sys.executable).resolve().parent
+    if getattr(sys, "frozen", False)
+    else Path(__file__).resolve().parent
+)
 _SCRIPT_DIR = str(Path(__file__).resolve().parent)
-if _SCRIPT_DIR not in sys.path:
+if not getattr(sys, "frozen", False) and _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
 import ai_cleaner  # noqa: E402
 
@@ -341,7 +346,7 @@ def resolve_watermark_source(source: str, base_dir: Optional[Path] = None) -> Im
     src = source.strip()
     if src.lower().startswith(("http://", "https://")):
         digest = hashlib.sha256(src.encode("utf-8")).hexdigest()[:16]
-        cache_root = (base_dir or Path(__file__).resolve().parent) / "watermarks" / "_cache"
+        cache_root = (base_dir or _APP_DIR) / "watermarks" / "_cache"
         try:
             cache_root.mkdir(parents=True, exist_ok=True)
         except OSError:
@@ -368,7 +373,7 @@ def resolve_watermark_source(source: str, base_dir: Optional[Path] = None) -> Im
     if not p.is_absolute():
         if base_dir is not None:
             candidates.append(base_dir / p)
-        candidates.append(Path(__file__).resolve().parent / p)
+        candidates.append(_APP_DIR / p)
 
     resolved: Optional[Path] = None
     for cand in candidates:

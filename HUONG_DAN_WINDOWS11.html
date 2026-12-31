@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TongHub Watermark Studio v1.3.0 — Hướng dẫn Windows 11</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309090B'/%3E%3Cpath d='M 14 10 H 38 V 50 L 34 54 H 26 V 22 H 10 V 14 Z' fill='%23FFFFFF'/%3E%3Ccircle cx='48' cy='16' r='6.2' fill='%23F97316'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #09090b; --surface: #111114; --card: #18181b; --border: #27272a;
+      --fg: #fafafa; --muted: #a1a1aa; --trace: #ffffff;
+      --accent: #f97316; --accent-hover: #fb923c; --accent-soft: rgba(249,115,22,0.14);
+      --ok: #22c55e; --ok-soft: rgba(34,197,94,0.14);
+      --warn: #f59e0b; --warn-soft: rgba(245,158,11,0.14);
+      --radius: 14px;
+      --mono: "JetBrains Mono", "Space Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: "Be Vietnam Pro", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    html[data-theme="light"] {
+      --bg: #fafafa; --surface: #f4f4f5; --card: #ffffff; --border: #e4e4e7;
+      --fg: #09090b; --muted: #52525b; --trace: #09090b;
+      --accent: #ea580c; --accent-hover: #c2410c; --accent-soft: rgba(234,88,12,0.12);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: var(--sans); background: var(--bg); color: var(--fg); line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .app-header { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border); padding: 11px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand-row { display: inline-flex; align-items: center; gap: 10px; }
+    .brand-title { font-weight: 600; font-size: 15px; letter-spacing: -0.02em; }
+    .brand-sub { color: var(--muted); font-size: 12px; }
+    .hdr-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-ghost { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--card); color: var(--fg); font-size: 12px; font-weight: 500; cursor: pointer; text-decoration: none; }
+    .btn-ghost:hover { border-color: var(--accent); text-decoration: none; }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-accent:hover { background: var(--accent-hover); }
+    .layout { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 20px 18px 40px; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 24px; align-items: start; }
+    @media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } .toc { position: static !important; } }
+    .toc { position: sticky; top: 72px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .toc h2 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .toc ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .toc a { display: block; font-size: 13px; color: var(--muted); padding: 4px 8px; border-radius: 7px; }
+    .toc a:hover { color: var(--fg); background: var(--surface); text-decoration: none; }
+    .content { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+    .hero { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
+    .hero-badge { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11.5px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); margin-bottom: 10px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; }
+    .hero h1 { margin: 0 0 8px; font-size: 24px; letter-spacing: -0.02em; line-height: 1.25; }
+    .hero p { margin: 0; color: var(--muted); font-size: 14px; }
+    section.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; scroll-margin-top: 76px; }
+    section.card h2 { margin: 0 0 12px; font-size: 18px; letter-spacing: -0.015em; display: flex; align-items: center; gap: 8px; }
+    section.card h3 { margin: 16px 0 8px; font-size: 14.5px; }
+    section.card p { margin: 0 0 10px; font-size: 13.5px; }
+    section.card ul, section.card ol { margin: 0 0 12px; padding-left: 20px; font-size: 13.5px; }
+    section.card li { margin-bottom: 6px; }
+    .sec-num { font-family: var(--mono); font-size: 12px; padding: 2px 8px; border-radius: 7px; background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(249,115,22,0.35); }
+    .table-wrap { overflow-x: auto; margin: 10px 0 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+    th { background: var(--surface); font-weight: 600; font-size: 12px; color: var(--muted); }
+    code { font-family: var(--mono); font-size: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px; }
+    .code-block { position: relative; margin: 10px 0 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); overflow: hidden; }
+    .code-hdr { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .code-block pre { margin: 0; padding: 12px; overflow-x: auto; font-family: var(--mono); font-size: 12px; line-height: 1.5; color: var(--fg); }
+    .copy-btn { border: 1px solid var(--border); background: var(--card); color: var(--fg); font-family: var(--mono); font-size: 11px; padding: 3px 9px; border-radius: 6px; cursor: pointer; }
+    .copy-btn:hover { border-color: var(--accent); }
+    .copy-btn.ok { border-color: var(--ok); color: var(--ok); }
+    .callout { border-radius: 10px; border: 1px solid var(--border); padding: 11px 14px; font-size: 13px; margin: 10px 0; background: var(--surface); }
+    .callout.warn { border-color: rgba(245,158,11,0.45); background: var(--warn-soft); }
+    .callout.ok { border-color: rgba(34,197,94,0.4); background: var(--ok-soft); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+    @media (max-width: 720px) { .grid-3 { grid-template-columns: minmax(0, 1fr); } }
+    .mini-card { border: 1px solid var(--border); border-radius: 11px; background: var(--surface); padding: 13px; }
+    .mini-card h4 { margin: 0 0 6px; font-size: 13.5px; }
+    .mini-card p { margin: 0; font-size: 12.5px; color: var(--muted); }
+    .faq-item { border: 1px solid var(--border); border-radius: 10px; padding: 10px 13px; margin-bottom: 8px; background: var(--surface); }
+    .faq-item summary { cursor: pointer; font-weight: 600; font-size: 13.5px; }
+    .faq-item p { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+    .ts-brand-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 20px; margin-top: auto; border-top: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 12.5px; }
+    .ts-brand-left { display: inline-flex; align-items: center; gap: 9px; }
+    .ts-brand-name { color: var(--fg); font-weight: 600; letter-spacing: -0.01em; }
+    .ts-ver-btn { font-family: var(--mono); font-size: 11.5px; color: var(--fg); background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+    .ts-ver-btn:hover { border-color: var(--accent); }
+    .ts-about-dialog { padding: 0; border: 1px solid var(--border); border-radius: 16px; background: var(--card); color: var(--fg); width: min(420px, calc(100vw - 32px)); box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+    .ts-about-dialog::backdrop { background: rgba(0,0,0,0.65); backdrop-filter: blur(4px); }
+    .ts-about-body { padding: 18px; }
+    .ts-about-hdr { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .ts-about-id { display: flex; align-items: center; gap: 12px; }
+    .ts-about-close { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 8px; width: 28px; height: 28px; cursor: pointer; font-size: 16px; }
+    .ts-about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; font-family: var(--mono); font-size: 11.5px; }
+    .ts-about-cell { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .ts-about-label { color: var(--muted); font-size: 10px; text-transform: uppercase; }
+    .ts-about-val { color: var(--fg); margin-top: 2px; word-break: break-word; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand-row">
+      <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M 14 10 H 38 V 50 L 34 54 H 26 V 22 H 10 V 14 Z" fill="var(--trace)" />
+        <circle cx="48" cy="16" r="6.2" fill="var(--accent)" />
+      </svg>
+      <div>
+        <div class="brand-title">TongHub Watermark Studio — Hướng dẫn Windows 11</div>
+        <div class="brand-sub">Tài liệu offline hoàn chỉnh · Cài đặt, Sử dụng, Cập nhật &amp; Gỡ cài đặt</div>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <a class="btn-ghost btn-accent" href="tonghub_watermark_studio.html">Mở Web Studio</a>
+      <button id="themeToggle" class="btn-ghost" type="button">Sáng / Tối</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="toc" aria-label="Mục lục">
+      <h2>Mục lục nhanh</h2>
+      <ul>
+        <li><a href="#chon-goi">1. Chọn gói cài đặt</a></li>
+        <li><a href="#cai-dat">2. Cài đặt trên Windows 11</a></li>
+        <li><a href="#smartscreen">3. Vượt cảnh báo SmartScreen</a></li>
+        <li><a href="#su-dung">4. 3 cách sử dụng chính</a></li>
+        <li><a href="#cli">5. Lệnh PowerShell / CLI</a></li>
+        <li><a href="#cap-nhat-go">6. Cập nhật &amp; Gỡ cài đặt</a></li>
+        <li><a href="#faq">7. Xử lý sự cố (FAQ)</a></li>
+      </ul>
+    </nav>
+
+    <main class="content">
+      <div class="hero">
+        <div class="hero-badge"><span class="dot"></span>v1.3.0 · Windows 11 x64 · Offline Ready</div>
+        <h1>Cài đặt &amp; sử dụng TongHub Watermark Studio trên Windows 11</h1>
+        <p>Tự động dò &amp; xoá logo <strong>Gemini</strong> (4 cánh), badge <strong>Gemini Notebook / NotebookLM</strong>, khoanh xoá thủ công, chuyển ảnh bất kỳ thành watermark (tách nền BFS, đơn sắc, con dấu tròn) và đóng dấu bản quyền <strong>TongHub</strong> kèm metadata EXIF.</p>
+      </div>
+
+      <section id="chon-goi" class="card">
+        <h2><span class="sec-num">01</span> Chọn 1 trong 3 gói tải phù hợp</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Gói phát hành</th>
+                <th>Cần Python?</th>
+                <th>Cần quyền Admin?</th>
+                <th>Phù hợp khi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Setup-Win64.exe</strong></td>
+                <td>Không</td>
+                <td>Không</td>
+                <td>Muốn cài chuẩn Windows 11 (có trong <em>Settings → Apps → Installed apps</em>, Start Menu &amp; 2 shortcut Desktop).</td>
+              </tr>
+              <tr>
+                <td><strong>Portable-Win64.zip</strong></td>
+                <td>Không</td>
+                <td>Không</td>
+                <td>Muốn giải nén vào ổ D: hoặc USB và chạy ngay <code>Open_Studio.bat</code> không cần Wizard cài đặt.</td>
+              </tr>
+              <tr>
+                <td><strong>Toolkit-Win11.zip</strong></td>
+                <td>Có (tự cài <code>.venv</code>)</td>
+                <td>Không</td>
+                <td>Tệp tải cực nhẹ (~150 KB), thân thiện SmartScreen, bấm đúp <code>CaiDat_Windows11.bat</code> để tự thiết lập.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Tất cả gói tải và tệp kiểm tra <code>SHA256SUMS.txt</code> đều nằm tại <a href="https://github.com/TongQuocTuan/tonghub-watermark-studio/releases" target="_blank" rel="noopener">GitHub Releases — TongHub Watermark Studio</a>.</p>
+      </section>
+
+      <section id="cai-dat" class="card">
+        <h2><span class="sec-num">02</span> Cài đặt nhanh trên Windows 11</h2>
+
+        <h3>Cách A — Cài bằng 1 dòng PowerShell (dùng Git, dễ cập nhật nhất)</h3>
+        <p>Mở <strong>Windows Terminal / PowerShell</strong> (không cần Run as Administrator) và dán lệnh:</p>
+        <div class="code-block">
+          <div class="code-hdr"><span>PowerShell</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+          <pre>irm https://raw.githubusercontent.com/TongQuocTuan/tonghub-watermark-studio/main/Install_Watermark_Studio.ps1 | iex</pre>
+        </div>
+        <p>Script tự động kiểm tra <code>git</code>/<code>Python 3.12</code> (gợi ý cài nhanh qua <code>winget</code> nếu thiếu), cài gọn vào <code>D:\Tools\Watermark Studio</code> (hoặc tự lùi về <code>%LOCALAPPDATA%\TongHub\Watermark Studio</code> nếu máy không có ổ D:), tạo <code>.venv</code>, cài <code>Pillow + numpy + opencv-python-headless</code>, tạo 2 shortcut Desktop &amp; nhóm Start Menu.</p>
+
+        <h3>Cách B — Giải nén <code>Toolkit-Win11.zip</code> rồi bấm đúp 1-click</h3>
+        <ol>
+          <li>Tải <code>TongHub-Watermark-Studio-v1.3.0-Toolkit-Win11.zip</code> và bấm chuột phải → <strong>Extract All...</strong> (giải nén đầy đủ, không chạy bên trong cửa sổ ZIP).</li>
+          <li>Bấm đúp <strong><code>CaiDat_Windows11.bat</code></strong>.</li>
+          <li>Chọn <strong><code>[1]</code></strong> (mặc định, khuyên dùng) để cài gọn vào <code>D:\Tools\Watermark Studio</code> tránh lỡ tay xoá trong <code>Downloads\</code>, hoặc <strong><code>[2]</code></strong> nếu muốn giữ ngay tại chỗ.</li>
+          <li>Khi xong, 2 shortcut Desktop + 6 mục trong Start Menu (<em>TongHub Watermark Studio</em>) sẽ sẵn sàng và trang hướng dẫn này tự mở.</li>
+        </ol>
+
+        <h3>Cách C — Bản <code>Setup-Win64.exe</code> hoặc <code>Portable-Win64.zip</code> (không cần Python)</h3>
+        <ul>
+          <li><strong>Setup-Win64.exe:</strong> bấm đúp → Next → chọn thư mục đích (mặc định <code>D:\Tools\Watermark Studio</code>) → Install → Finish.</li>
+          <li><strong>Portable-Win64.zip:</strong> giải nén ra bất kỳ đâu → bấm đúp <code>Open_Studio.bat</code> dùng ngay (hoặc chạy <code>CaiDat_Windows11.bat</code> nếu muốn tạo shortcut Desktop &amp; Start Menu).</li>
+        </ul>
+
+        <div class="callout ok">
+          <strong>Cấu trúc thư mục dữ liệu cá nhân:</strong> <code>inbox\</code> (ảnh chờ tự động), <code>output\</code> (ảnh đã xử lý), <code>watermarks\</code> (thư viện logo tùy chỉnh), và <code>config.json</code> (cấu hình dùng chung giữa Web Studio, Drop và Watch).
+        </div>
+      </section>
+
+      <section id="smartscreen" class="card">
+        <h2><span class="sec-num">03</span> Cách vượt cảnh báo Windows SmartScreen</h2>
+        <p>Vì đây là phần mềm mã nguồn mở cá nhân chưa mua chứng chỉ ký số trả phí (EV Code Signing), Windows 11 có thể hiện màn hình xanh <em>“Windows protected your PC”</em> khi mở file lần đầu:</p>
+        <ol>
+          <li>Bấm vào dòng chữ <strong>More info</strong> (Thông tin thêm).</li>
+          <li>Bấm nút <strong>Run anyway</strong> (Vẫn chạy).</li>
+          <li>Nếu bạn tải bản <code>.ZIP</code>, có thể chuột phải vào file <code>.ZIP</code> → <strong>Properties</strong> → tích <strong>Unblock</strong> → <strong>OK</strong> trước khi giải nén để tránh hỏi lại.</li>
+        </ol>
+        <div class="callout warn">
+          <strong>Kiểm tra toàn vẹn file:</strong> bạn có thể so khớp mã SHA-256 của file tải về với tệp <code>SHA256SUMS.txt</code> trên trang Release bằng lệnh PowerShell bên dưới.
+        </div>
+        <div class="code-block">
+          <div class="code-hdr"><span>PowerShell — Kiểm tra SHA-256</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+          <pre>Get-FileHash ".\TongHub-Watermark-Studio-v1.3.0-Setup-Win64.exe" -Algorithm SHA256</pre>
+        </div>
+      </section>
+
+      <section id="su-dung" class="card">
+        <h2><span class="sec-num">04</span> 3 luồng sử dụng chính</h2>
+        <div class="grid-3">
+          <div class="mini-card">
+            <h4>1. Web Studio (Trực quan)</h4>
+            <p>Mở shortcut <strong>TongHub Watermark Studio</strong> (hoặc <code>Open_Studio.bat</code>). Tự bật Local Server <code>127.0.0.1:8765</code> để tải mọi URL logo không bị chặn CORS, lưu thư viện vào <code>watermarks\</code> và đồng bộ thẳng <code>config.json</code>.</p>
+          </div>
+          <div class="mini-card">
+            <h4>2. Kéo-thả (Drop)</h4>
+            <p>Chọn 1 ảnh, nhiều ảnh, hoặc cả thư mục rồi kéo-thả thẳng vào shortcut <strong>TongHub Drop Watermark</strong> trên Desktop. Ảnh sạch &amp; đã đóng dấu xuất ngay vào <code>output\</code> và tự mở Explorer.</p>
+          </div>
+          <div class="mini-card">
+            <h4>3. Watch Inbox (Tự động)</h4>
+            <p>Chạy <strong>TongHub Watch Inbox</strong> trong Start Menu (hoặc <code>Watch_Inbox.bat</code>). Mọi ảnh mới chép vào <code>inbox\</code> sẽ tự động được dò xoá logo AI + đóng dấu và lưu sang <code>output\</code> (ảnh gốc giữ nguyên).</p>
+          </div>
+        </div>
+
+        <h3>Mẹo nhanh trong Web Studio</h3>
+        <ul>
+          <li><strong>Bước 1 — Tự xoá logo AI:</strong> mặc định <code>Tự động</code> (an toàn, không xoá nhầm ảnh thường). Hỗ trợ ngôi sao <strong>Gemini</strong> góc dưới phải và badge <strong>Gemini Notebook / NotebookLM</strong>. Dùng <strong>+ Khoanh xoá thủ công</strong> để kéo chuột che thêm vùng bất kỳ; khung nét đứt xanh/cam chỉ hiện lúc xem trước, không dính vào ảnh xuất.</li>
+          <li><strong>Chế độ Chỉ xoá logo:</strong> tích <em>Chỉ xoá logo (không đóng dấu mới)</em> để bỏ qua Bước 2 và tự đổi hậu tố xuất sang <code>_clean</code>.</li>
+          <li><strong>Bước 2 — Watermark tùy chỉnh:</strong> chọn file, kéo-thả, nhấn <code>Ctrl+V</code> dán Clipboard, hoặc dán URL ảnh từ mạng → chọn 1 trong 4 preset: <strong>Gốc</strong>, <strong>Tách nền BFS</strong> (không đục thủng chi tiết trắng bên trong logo), <strong>Đơn sắc</strong> (tự đảo Sáng/Tối), <strong>Con dấu tròn</strong>.</li>
+          <li><strong>Đồng bộ Drop &amp; Watch:</strong> chỉnh xong bấm <strong>Lưu cho Drop &amp; Watch (config.json)</strong> để mọi lần kéo-thả sau dùng đúng bộ cấu hình đó.</li>
+          <li><em>Lưu ý:</em> xoá logo nhìn thấy ở góc ảnh <strong>không</strong> xoá dấu thuỷ vân ẩn SynthID của Google.</li>
+        </ul>
+      </section>
+
+      <section id="cli" class="card">
+        <h2><span class="sec-num">05</span> Lệnh PowerShell / CLI (Nâng cao)</h2>
+        <p>Với bản <code>.EXE</code>, thay <code>python tonghub_watermark.py</code> bằng <code>.\TongHubWatermarkStudio.exe --cli</code>:</p>
+        <div class="code-block">
+          <div class="code-hdr"><span>CLI — Tự xoá logo AI theo config.json + đóng dấu TongHub</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+          <pre>.\.venv\Scripts\python.exe tonghub_watermark.py .\anh_goc --config config.json -o .\output</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-hdr"><span>CLI — CHỈ xoá logo Gemini / Gemini Notebook (xuất *_clean.*)</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+          <pre>.\.venv\Scripts\python.exe tonghub_watermark.py slide.png --clean-ai auto --clean-only -o .\output</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-hdr"><span>CLI — Khoanh xoá thủ công nhiều vùng (X,Y,W,H theo pixel gốc)</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+          <pre>.\.venv\Scripts\python.exe tonghub_watermark.py shot.png --erase-box 20,20,140,48 --erase-box 1200,720,160,40 --clean-only -o .\output</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-hdr"><span>CLI — Dùng logo riêng từ máy hoặc URL + tách nền + đơn sắc</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+          <pre>.\.venv\Scripts\python.exe tonghub_watermark.py photo.jpg --watermark logo.jpg --remove-bg --mono --style minimal -o out.jpg</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-hdr"><span>CLI — Bản .EXE độc lập</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+          <pre>.\TongHubWatermarkStudio.exe --cli .\samples\photo-1.jpg --config config.json -o .\output --overwrite</pre>
+        </div>
+      </section>
+
+      <section id="cap-nhat-go" class="card">
+        <h2><span class="sec-num">06</span> Cập nhật &amp; Gỡ cài đặt sạch</h2>
+        <ul>
+          <li><strong>Cập nhật:</strong> mở <strong>Cap nhat TongHub Watermark Studio</strong> trong Start Menu (hoặc bấm đúp <code>CapNhat_Windows11.bat</code>). Bản cài bằng Git sẽ tự <code>git pull --ff-only</code> và cập nhật <code>.venv</code>; bản <code>.EXE</code>/<code>.ZIP</code> sẽ kiểm tra phiên bản mới nhất trên GitHub Releases.</li>
+          <li><strong>Gỡ cài đặt:</strong> mở <strong>Go cai dat TongHub Watermark Studio</strong> trong Start Menu (hoặc <em>Settings → Apps → Installed apps → TongHub Watermark Studio → Uninstall</em> với bản <code>Setup-Win64.exe</code>).</li>
+          <li><strong>Bảo vệ dữ liệu cá nhân:</strong> mặc định khi gỡ cài đặt, toàn bộ <code>output\</code>, <code>inbox\</code>, <code>watermarks\</code> và <code>config.json</code> đều được <strong>GIỮ LẠI</strong>. Chỉ khi bạn chủ động gõ <code>XOA</code> (hoặc chọn <em>Yes</em> trên hộp thoại Inno Setup) dữ liệu đó mới bị xoá.</li>
+        </ul>
+      </section>
+
+      <section id="faq" class="card">
+        <h2><span class="sec-num">07</span> Xử lý sự cố thường gặp trên Windows 11</h2>
+        <details class="faq-item" open>
+          <summary>Chạy PowerShell báo lỗi ExecutionPolicy (script bị chặn)?</summary>
+          <p>Không chạy trực tiếp file <code>.ps1</code> bằng click đúp — hãy bấm đúp <strong><code>CaiDat_Windows11.bat</code></strong> (đã gắn sẵn <code>-ExecutionPolicy Bypass</code> cục bộ cho riêng tiến trình cài đặt, không làm giảm bảo mật hệ thống).</p>
+        </details>
+        <details class="faq-item">
+          <summary>Gõ <code>python</code> nhưng Windows 11 lại mở Microsoft Store?</summary>
+          <p>Đó là app execution alias giả (stub). Hãy dùng bản <strong><code>Setup-Win64.exe</code></strong> / <strong><code>Portable-Win64.zip</code></strong> (không cần Python), hoặc tắt alias tại <em>Settings → Apps → Advanced app settings → App execution aliases</em> rồi để <code>CaiDat_Windows11.bat</code> cài Python 3.12 thật qua <code>winget</code>.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Dán URL logo trên Web Studio báo “Web chặn CORS”?</summary>
+          <p>Bạn đang mở trực tiếp file <code>tonghub_watermark_studio.html</code> (<code>file://</code>). Hãy mở qua shortcut <strong>TongHub Watermark Studio</strong> (hoặc <code>Open_Studio.bat</code>) để Local Server tải ảnh không bị chặn CORS, hoặc chuột phải ảnh → <em>Copy Image</em> → bấm <em>Dán Clipboard</em>.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Cổng 8765 đã bị ứng dụng khác chiếm?</summary>
+          <p><code>studio_server.py</code> và <code>TongHubWatermarkStudio.exe</code> tự động chuyển sang cổng trống ngẫu nhiên trên <code>127.0.0.1</code> và mở đúng tab trình duyệt, bạn không cần chỉnh tay.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Windows Defender chậm hoặc cảnh báo nhầm khi mở file .EXE?</summary>
+          <p>File <code>.EXE</code> đóng gói bằng PyInstaller thường hay bị báo nhầm (false positive) nếu chưa ký số. Bạn có thể dùng <strong><code>Toolkit-Win11.zip</code></strong> (chỉ gồm mã nguồn Python minh bạch + file <code>.bat</code> đọc được bằng Notepad) hoặc kiểm tra mã <code>SHA256SUMS.txt</code> trước khi chạy.</p>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <footer id="ts-brand-footer" class="ts-brand-footer" data-project="Watermark Studio Guide" data-version="1.3.0">
+    <div class="ts-brand-left">
+      <svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M 14 10 H 38 V 50 L 34 54 H 26 V 22 H 10 V 14 Z" fill="var(--trace)" />
+        <circle cx="48" cy="16" r="6.2" fill="var(--accent)" />
+      </svg>
+      <span>Built by <strong class="ts-brand-name">TongHub</strong> · Watermark Studio Windows 11 Guide</span>
+    </div>
+    <button id="ts-open-about" class="ts-ver-btn" type="button" title="Thông tin công cụ / About">v1.3.0</button>
+  </footer>
+
+  <dialog id="ts-about-dialog" class="ts-about-dialog" aria-label="Thông tin TongHub Watermark Studio">
+    <div class="ts-about-body">
+      <div class="ts-about-hdr">
+        <div class="ts-about-id">
+          <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M 14 10 H 38 V 50 L 34 54 H 26 V 22 H 10 V 14 Z" fill="var(--trace)" />
+            <circle cx="48" cy="16" r="6.2" fill="var(--accent)" />
+          </svg>
+          <div>
+            <div class="ts-brand-name" style="font-size:15px">TongHub</div>
+            <div style="font-size:12px;color:var(--muted)">Watermark Studio · v1.3.0</div>
+          </div>
+        </div>
+        <button id="ts-close-about" class="ts-about-close" type="button" aria-label="Đóng">×</button>
+      </div>
+      <div class="ts-about-grid">
+        <div class="ts-about-cell"><div class="ts-about-label">Platform</div><div class="ts-about-val">Windows 11 x64</div></div>
+        <div class="ts-about-cell"><div class="ts-about-label">Packages</div><div class="ts-about-val">EXE · Portable · Toolkit</div></div>
+        <div class="ts-about-cell"><div class="ts-about-label">Default Dir</div><div class="ts-about-val">D:\Tools\Watermark Studio</div></div>
+        <div class="ts-about-cell"><div class="ts-about-label">License</div><div class="ts-about-val">MIT · TongHub</div></div>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      "use strict";
+      const THEME_KEY = "tonghub_guide_theme_v1";
+      try {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+      } catch (_) {}
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme") || "dark";
+        const next = cur === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (_) {}
+        ta.remove();
+        return ok;
+      }
+
+      document.querySelectorAll("[data-copy]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const pre = btn.closest(".code-block").querySelector("pre");
+          const text = pre ? pre.textContent.trim() : "";
+          let copied = false;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            try { await navigator.clipboard.writeText(text); copied = true; } catch (_) {}
+          }
+          if (!copied) copied = fallbackCopy(text);
+          btn.textContent = copied ? "Đã copy!" : "Thử lại";
+          btn.classList.toggle("ok", copied);
+          setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("ok"); }, 1400);
+        });
+      });
+
+      const dlg = document.getElementById("ts-about-dialog");
+      document.getElementById("ts-open-about").addEventListener("click", () => dlg.showModal());
+      document.getElementById("ts-close-about").addEventListener("click", () => dlg.close());
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+    })();
+  </script>
+</body>
+</html>

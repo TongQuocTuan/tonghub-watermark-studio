@@ -1,0 +1,169 @@
+name: Release Windows 11
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to attach artifacts to (e.g. v1.3.0)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Resolve version tag
+        id: ver
+        shell: pwsh
+        run: |
+          $tag = "${{ github.event.inputs.tag }}"
+          if ([string]::IsNullOrWhiteSpace($tag)) {
+            if ("${{ github.ref_type }}" -eq "tag") {
+              $tag = "${{ github.ref_name }}"
+            } else {
+              $m = Select-String -Path "tonghub_watermark.py" -Pattern '^VERSION\s*=\s*"([^"]+)"' | Select-Object -First 1
+              $tag = "v" + $m.Matches[0].Groups[1].Value.TrimStart('v')
+            }
+          }
+          $clean = $tag.TrimStart('v')
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "version=$clean" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          Write-Host "Building release tag=$tag (version=$clean)"
+
+      - name: Install dependencies and PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Syntax and version checks
+        run: |
+          python -m py_compile ai_cleaner.py tonghub_watermark.py studio_server.py tonghub_launcher.py packaging/build_toolkit_zip.py
+          python tonghub_watermark.py --version
+          python tonghub_launcher.py --version
+
+      - name: Build PyInstaller --onedir bundle
+        run: pyinstaller --noconfirm --clean packaging/tonghub_studio.spec
+
+      - name: Stage portable bundle & smoke-test EXE
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.ver.outputs.version }}"
+          $stage = "dist\portable_stage"
+          if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+
+          Copy-Item -Recurse -Force "dist\TongHubWatermarkStudio\*" $stage
+          $files = @(
+            "Open_Studio.bat", "Drop_To_Watermark.bat", "Watch_Inbox.bat",
+            "CaiDat_Windows11.bat", "CapNhat_Windows11.bat", "GoCaiDat_Windows11.bat",
+            "Setup_Windows.ps1", "Install_Watermark_Studio.ps1", "Update_Windows.ps1", "Uninstall_Windows.ps1",
+            "tonghub_watermark_studio.html", "HUONG_DAN_WINDOWS11.html", "HUONG_DAN_CAI_DAT_WIN11.md",
+            "README.md", "LICENSE", "config.json"
+          )
+          foreach ($f in $files) {
+            Copy-Item -Force $f (Join-Path $stage $f)
+          }
+          Copy-Item -Recurse -Force "assets" (Join-Path $stage "assets")
+          Copy-Item -Recurse -Force "samples" (Join-Path $stage "samples")
+          @("inbox", "output", "watermarks") | ForEach-Object {
+            New-Item -ItemType Directory -Force -Path (Join-Path $stage $_) | Out-Null
+            Set-Content -Path (Join-Path $stage "$_\.gitkeep") -Value "" -NoNewline
+          }
+
+          Write-Host "=== Smoke testing TongHubWatermarkStudio.exe ==="
+          & "$stage\TongHubWatermarkStudio.exe" --version
+          if ($LASTEXITCODE -ne 0) { throw "EXE --version failed" }
+          $smokeOut = Join-Path $env:TEMP "_tonghub_smoke.jpg"
+          $jsonOut = & "$stage\TongHubWatermarkStudio.exe" --cli "$stage\samples\photo-1.jpg" --config "$stage\config.json" -o $smokeOut --overwrite --json
+          if ($LASTEXITCODE -ne 0) { throw "EXE --cli smoke test failed" }
+          Write-Host $jsonOut
+          if (-not (Test-Path $smokeOut)) { throw "Smoke output file missing" }
+          Remove-Item -Force $smokeOut -ErrorAction SilentlyContinue
+
+      - name: Create Portable-Win64.zip
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.ver.outputs.version }}"
+          $zipName = "TongHub-Watermark-Studio-v$ver-Portable-Win64.zip"
+          $wrapDir = "dist\TongHub-Watermark-Studio-v$ver-Portable"
+          if (Test-Path $wrapDir) { Remove-Item -Recurse -Force $wrapDir }
+          New-Item -ItemType Directory -Force -Path $wrapDir | Out-Null
+          Copy-Item -Recurse -Force "dist\portable_stage\*" $wrapDir
+          Compress-Archive -Path $wrapDir -DestinationPath "dist\$zipName" -CompressionLevel Optimal -Force
+          Write-Host "[OK] Created dist\$zipName"
+
+      - name: Build Inno Setup installer (.exe)
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.ver.outputs.version }}"
+          $iscc = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+          if (-not $iscc) {
+            $defaultPath = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+            if (Test-Path $defaultPath) {
+              $isccPath = $defaultPath
+            } else {
+              choco install innosetup -y --no-progress
+              $isccPath = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+            }
+          } else {
+            $isccPath = $iscc.Source
+          }
+          if (-not (Test-Path $isccPath)) { throw "Inno Setup ISCC.exe not found" }
+          & $isccPath "/DMyAppVersion=$ver" "packaging\TongHub_Watermark_Studio.iss"
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
+
+      - name: Build Toolkit-Win11.zip & combined SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.ver.outputs.version }}"
+          python packaging/build_toolkit_zip.py $ver
+          $assets = @(
+            "dist\TongHub-Watermark-Studio-v$ver-Setup-Win64.exe",
+            "dist\TongHub-Watermark-Studio-v$ver-Portable-Win64.zip",
+            "dist\TongHub-Watermark-Studio-v$ver-Toolkit-Win11.zip"
+          )
+          $lines = @()
+          foreach ($a in $assets) {
+            $hash = (Get-FileHash -Path $a -Algorithm SHA256).Hash.ToLower()
+            $name = Split-Path -Leaf $a
+            $lines += "$hash  $name"
+          }
+          $lines | Set-Content -Path "dist\SHA256SUMS.txt" -Encoding ASCII
+          Get-Content "dist\SHA256SUMS.txt"
+
+      - name: Upload artifacts to GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ steps.ver.outputs.tag }}"
+          $ver = "${{ steps.ver.outputs.version }}"
+          $files = @(
+            "dist\TongHub-Watermark-Studio-v$ver-Setup-Win64.exe",
+            "dist\TongHub-Watermark-Studio-v$ver-Portable-Win64.zip",
+            "dist\TongHub-Watermark-Studio-v$ver-Toolkit-Win11.zip",
+            "dist\SHA256SUMS.txt"
+          )
+          $exists = gh release view $tag 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag @files --title "TongHub Watermark Studio $tag" --notes "Bản phát hành hoàn chỉnh Windows 11 ($tag). Xem HUONG_DAN_WINDOWS11.html hoặc HUONG_DAN_CAI_DAT_WIN11.md để cài đặt nhanh."
+          } else {
+            gh release upload $tag @files --clobber
+          }

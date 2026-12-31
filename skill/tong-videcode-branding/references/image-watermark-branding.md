@@ -1,6 +1,6 @@
 # Image & Screenshot Auto-Watermarking Standard — `TongHub`
 
-Standardizes copyright watermarking and **AI logo cleanup (`v1.2.0`)** for product photos, PCB/3D-enclosure renders, tutorials, and documentation screenshots using either the canonical **`TongHub`** "Chamfer T" identity or any **custom image-to-watermark** logo/seal.
+Standardizes copyright watermarking and **AI logo cleanup (`v1.3.0`)** for product photos, PCB/3D-enclosure renders, tutorials, and documentation screenshots using either the canonical **`TongHub`** "Chamfer T" identity or any **custom image-to-watermark** logo/seal.
 
 ## 1. Visual Geometry & Palette
 
@@ -23,7 +23,7 @@ Standardizes copyright watermarking and **AI logo cleanup (`v1.2.0`)** for produ
 
 Supported anchor positions (`--pos`): `bottom-left` *(default, avoids AI sparkle corners)*, `bottom-right`, `top-left`, `top-right`, `bottom-center`, `center`.
 
-## 3. Step 1 — AI Logo Auto-Detection & Removal (`v1.2.0`)
+## 3. Step 1 — AI Logo Auto-Detection & Removal (`v1.3.0`)
 
 Executed automatically **before** luminance measurement and Step 2 watermarking (`scripts/ai_cleaner.py`), or standalone in **Clean-Only mode** (`--clean-only`, default suffix `_clean`):
 
@@ -49,7 +49,7 @@ Unless `--no-exif` is passed, `auto_watermark.py` normalizes phone orientation v
 - **EXIF `0x013B` (Artist)**: `<owner>`
 - **EXIF `0x8298` (Copyright)**: `Copyright (c) <year> <owner>. All rights reserved.`
 - **EXIF `0x010E` (ImageDescription)**: `Watermarked with TongHub (<style>)` (or `clean-only`)
-- **EXIF `0x0131` (Software)**: `TongHub Auto Watermark v1.2.0`
+- **EXIF `0x0131` (Software)**: `TongHub Auto Watermark v1.3.0`
 - **PNG `tEXt` chunks (`PngInfo`)**: `Author`, `Brand`, `Copyright`, `Description`, `Software`.
 
 *(Note: Social media platforms often strip EXIF on upload, so visible branding remains the primary attribution.)*
