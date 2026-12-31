@@ -22,5 +22,10 @@
   "watermark_mono": false,
   "watermark_shape": "none",
   "brand_text": "",
-  "author": "TongHub"
+  "author": "TongHub",
+  "auto_clean": "auto",
+  "clean_targets": ["gemini", "notebook"],
+  "clean_residual": true,
+  "clean_only": false,
+  "clean_suffix": "_clean"
 }

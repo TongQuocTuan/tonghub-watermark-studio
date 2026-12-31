@@ -47,9 +47,14 @@ except ImportError as exc:
     raise SystemExit(2) from exc
 
 TOOL_NAME = "tonghub-watermark"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 BRAND = "TongHub"
 USER_AGENT = f"TongHub-Watermark-Studio/{VERSION}"
+
+_SCRIPT_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+import ai_cleaner  # noqa: E402
 
 # Official Chamfer T geometry on 64x64 viewBox (tonghub-emblem.svg)
 CHAMFER_T_POLY: List[Tuple[float, float]] = [
@@ -135,6 +140,13 @@ class WatermarkConfig:
     brand_text: Optional[str] = None
     author: Optional[str] = None
     config_dir: Optional[Path] = None
+    # v1.2.0 AI logo auto-cleanup options
+    auto_clean: str = "off"  # "off" | "auto" | "force"
+    clean_targets: Tuple[str, ...] = ("gemini", "notebook")
+    clean_residual: bool = True
+    clean_only: bool = False
+    clean_suffix: str = "_clean"
+    erase_boxes: Tuple[Tuple[int, int, int, int], ...] = ()
 
 
 def print_cli_banner() -> None:
@@ -1224,11 +1236,11 @@ def _resolve_output_path(
 
 
 def apply_watermark(src_path: Path, dst_path: Path, cfg: WatermarkConfig) -> Dict[str, object]:
-    """Apply the TongHub or custom image watermark and metadata to src_path -> dst_path."""
+    """Step 1: auto-clean Gemini/NotebookLM/manual boxes. Step 2: apply watermark unless clean_only."""
     title, subtitle = _resolve_labels(cfg)
     eff_opacity = _effective_opacity(cfg.style, cfg.opacity)
     raw_custom_wm: Optional[Image.Image] = None
-    if cfg.watermark:
+    if not cfg.clean_only and cfg.watermark:
         raw_custom_wm = resolve_watermark_source(cfg.watermark, base_dir=cfg.config_dir)
 
     with Image.open(src_path) as raw_img:
@@ -1241,12 +1253,27 @@ def apply_watermark(src_path: Path, dst_path: Path, cfg: WatermarkConfig) -> Dic
     short_edge = min(w, h)
     margin_px = max(4, int(round(short_edge * (cfg.margin_pct / 100.0))))
     u = max(0.35, short_edge / 576.0) * cfg.scale
-    img_rgb = base_rgba.convert("RGB")
 
+    # Step 1: AI logo auto-cleanup & manual erase boxes
+    cleaned_detections: List[Dict[str, object]] = []
+    if cfg.auto_clean != "off" or cfg.erase_boxes:
+        clean_opts = ai_cleaner.CleanOptions(
+            mode=cfg.auto_clean,
+            targets=cfg.clean_targets,
+            residual_cleanup=cfg.clean_residual,
+            manual_boxes=cfg.erase_boxes,
+        )
+        base_rgba, cleaned_detections = ai_cleaner.clean_ai_logos(base_rgba, clean_opts)
+
+    img_rgb = base_rgba.convert("RGB")
     detected_lum: Optional[float] = None
     resolved_theme = cfg.theme
 
-    if cfg.style == "tiled":
+    if cfg.clean_only:
+        out_rgba = base_rgba
+        reported_style = "clean-only"
+        reported_pos = "none"
+    elif cfg.style == "tiled":
         if resolved_theme == "auto":
             resolved_theme, detected_lum = detect_region_theme(img_rgb, (0, 0, w, h), "tiled")
         else:
@@ -1257,6 +1284,8 @@ def apply_watermark(src_path: Path, dst_path: Path, cfg: WatermarkConfig) -> Dic
             cfg.font_bold, cfg.font_regular, title=title, custom_emblem=emblem,
         )
         out_rgba = Image.alpha_composite(base_rgba, tiled)
+        reported_style = cfg.style
+        reported_pos = "tiled"
     else:
         badge_style = "pill" if cfg.style == "both" else cfg.style
         probe_theme = "dark" if resolved_theme == "auto" else resolved_theme
@@ -1293,13 +1322,15 @@ def apply_watermark(src_path: Path, dst_path: Path, cfg: WatermarkConfig) -> Dic
             out_rgba = Image.alpha_composite(out_rgba, tiled)
 
         out_rgba = _composite_with_shadow(out_rgba, badge, pos, resolved_theme, badge_style, u)
+        reported_style = cfg.style
+        reported_pos = cfg.pos
 
     dst_path.parent.mkdir(parents=True, exist_ok=True)
     ext = dst_path.suffix.lower()
 
     effective_author = (cfg.author or "").strip() or (cfg.brand_text or "").strip() or BRAND
     copyright_text = f"Copyright (c) {cfg.year} {effective_author}. All rights reserved."
-    desc_text = f"Watermarked with {BRAND} ({cfg.style})"
+    desc_text = f"Cleaned with {BRAND} ({reported_style})" if cfg.clean_only else f"Watermarked with {BRAND} ({reported_style})"
     software_text = f"{BRAND} Auto Watermark v{VERSION}"
 
     exif = orig_exif
@@ -1353,14 +1384,16 @@ def apply_watermark(src_path: Path, dst_path: Path, cfg: WatermarkConfig) -> Dic
         "output": str(dst_path),
         "width": w,
         "height": h,
-        "style": cfg.style,
-        "pos": cfg.pos if cfg.style != "tiled" else "tiled",
+        "style": reported_style,
+        "pos": reported_pos,
         "theme": resolved_theme,
         "luminance": round(detected_lum, 1) if detected_lum is not None else None,
         "opacity": round(eff_opacity, 2),
         "exif": cfg.embed_exif,
         "author": effective_author,
-        "watermark_source": cfg.watermark or "tonghub-default",
+        "watermark_source": "none" if cfg.clean_only else (cfg.watermark or "tonghub-default"),
+        "clean_only": cfg.clean_only,
+        "cleaned": cleaned_detections,
         "bytes": dst_path.stat().st_size,
     }
 
@@ -1491,6 +1524,26 @@ def watch_directory(
         return 0
 
 
+def _parse_targets(raw: object) -> Tuple[str, ...]:
+    if raw is None:
+        return ("gemini", "notebook")
+    if isinstance(raw, (list, tuple)):
+        items = [str(x).strip().lower() for x in raw if str(x).strip()]
+    else:
+        items = [x.strip().lower() for x in str(raw).split(",") if x.strip()]
+    return tuple(items) if items else ("gemini", "notebook")
+
+
+def _parse_erase_box(spec: str) -> Tuple[int, int, int, int]:
+    parts = [p.strip() for p in spec.split(",")]
+    if len(parts) != 4:
+        raise ValueError(f"Invalid --erase-box '{spec}': expected X,Y,W,H")
+    x, y, bw, bh = (int(round(float(p))) for p in parts)
+    if bw <= 0 or bh <= 0:
+        raise ValueError(f"Invalid --erase-box '{spec}': W and H must be > 0")
+    return (x, y, bw, bh)
+
+
 def load_config_defaults(config_path: Path) -> Dict[str, object]:
     """Load JSON config file and map keys to argparse destination names."""
     raw = json.loads(config_path.read_text(encoding="utf-8"))
@@ -1524,6 +1577,10 @@ def load_config_defaults(config_path: Path) -> Dict[str, object]:
         "shape",
         "brand_text",
         "author",
+        "auto_clean",
+        "clean_residual",
+        "clean_only",
+        "clean_suffix",
     }
     aliases = {
         "format": "out_format",
@@ -1545,6 +1602,8 @@ def load_config_defaults(config_path: Path) -> Dict[str, object]:
             mapped[aliases[key]] = val
         elif key == "embed_exif":
             mapped["no_exif"] = not bool(val)
+        elif key == "clean_targets":
+            mapped["clean_targets"] = ",".join(_parse_targets(val))
 
     # Empty string watermark treated as default TongHub
     if not mapped.get("watermark"):
@@ -1559,7 +1618,7 @@ def load_config_defaults(config_path: Path) -> Dict[str, object]:
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog=TOOL_NAME,
-        description=f"{BRAND} Auto Watermark CLI — Chamfer T or custom image-to-watermark with auto-contrast & EXIF.",
+        description=f"{BRAND} Auto Watermark CLI — Auto-clean Gemini/Notebook badges + Chamfer T or custom watermark.",
     )
     ap.add_argument("inputs", nargs="+", type=Path, help="Input image file(s) or directory(ies)")
     ap.add_argument("-o", "--output", type=Path, default=None, help="Output file (single input) or directory (batch/watch)")
@@ -1610,7 +1669,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Output image format (default: same)",
     )
     ap.add_argument("--quality", type=int, default=95, help="JPEG/WebP quality 1..100 (default: 95)")
-    ap.add_argument("--suffix", type=str, default="_tonghub", help="Filename suffix (default: _tonghub)")
+    ap.add_argument("--suffix", type=str, default="_tonghub", help="Filename suffix (default: _tonghub; _clean when --clean-only)")
     ap.add_argument("--keep-name", action="store_true", help="Omit suffix when writing to a separate output directory")
     ap.add_argument("-r", "--recursive", action="store_true", help="Recurse into subdirectories")
     ap.add_argument("--overwrite", action="store_true", help="Overwrite existing output files")
@@ -1643,6 +1702,47 @@ def build_parser() -> argparse.ArgumentParser:
     wm.add_argument("--brand-text", type=str, default=None, help="Optional title text paired with custom watermark")
     wm.add_argument("--author", type=str, default=None, help="Override EXIF/PNG Artist & Copyright owner name")
 
+    # v1.2.0 AI logo auto-cleanup arguments
+    cl = ap.add_argument_group("AI logo cleanup options (Gemini / Gemini Notebook)")
+    cl.add_argument(
+        "--clean-ai",
+        dest="auto_clean",
+        choices=("off", "auto", "force"),
+        default="off",
+        help="Detect and remove Gemini / Gemini Notebook badges before stamping (default: off; config.json uses auto)",
+    )
+    cl.add_argument(
+        "--clean-targets",
+        type=str,
+        default="gemini,notebook",
+        help="Comma-separated AI badge targets: gemini,notebook (default: gemini,notebook)",
+    )
+    cl.add_argument(
+        "--clean-only",
+        action="store_true",
+        default=False,
+        help="Only remove detected AI/manual badges without stamping a new watermark",
+    )
+    cl.add_argument(
+        "--clean-suffix",
+        type=str,
+        default="_clean",
+        help="Default output filename suffix when --clean-only is active (default: _clean)",
+    )
+    cl.add_argument(
+        "--clean-residual",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Clean faint 1-2px JPEG ringing residual around removed Gemini sparkle (default: enabled)",
+    )
+    cl.add_argument(
+        "--erase-box",
+        action="append",
+        default=[],
+        metavar="X,Y,W,H",
+        help="Manual erase rectangle in pixels (repeatable)",
+    )
+
     ap.add_argument("--json", dest="as_json", action="store_true", help="Emit JSON summary on stdout")
     ap.add_argument("-q", "--quiet", action="store_true", help="Suppress non-error stderr logs")
     ap.add_argument("--version", action="version", version=f"{TOOL_NAME} v{VERSION} — {BRAND}")
@@ -1650,9 +1750,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    raw_argv = list(sys.argv[1:] if argv is None else argv)
+    suffix_explicit = any(a == "--suffix" or a.startswith("--suffix=") for a in raw_argv)
+
     pre = argparse.ArgumentParser(add_help=False)
     pre.add_argument("--config", type=Path, default=None)
-    pre_args, _ = pre.parse_known_args(argv)
+    pre_args, _ = pre.parse_known_args(raw_argv)
 
     ap = build_parser()
     config_dir: Optional[Path] = None
@@ -1666,10 +1769,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             return 2
         ap.set_defaults(**mapped)
 
-    args = ap.parse_args(argv)
+    args = ap.parse_args(raw_argv)
 
     if not args.quiet and not args.as_json:
         print_cli_banner()
+
+    erase_boxes: List[Tuple[int, int, int, int]] = []
+    for spec in args.erase_box or []:
+        try:
+            erase_boxes.append(_parse_erase_box(spec))
+        except ValueError as exc:
+            sys.stderr.write(f"Error: {exc}\n")
+            return 2
+
+    effective_suffix = args.suffix
+    if args.clean_only and not suffix_explicit:
+        effective_suffix = args.clean_suffix
 
     cfg = WatermarkConfig(
         style=args.style,
@@ -1682,7 +1797,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         year=args.year,
         out_format=args.out_format,
         quality=args.quality,
-        suffix=args.suffix,
+        suffix=effective_suffix,
         keep_name=args.keep_name,
         overwrite=args.overwrite,
         embed_exif=not args.no_exif,
@@ -1699,6 +1814,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         brand_text=args.brand_text,
         author=args.author,
         config_dir=config_dir,
+        auto_clean=args.auto_clean,
+        clean_targets=_parse_targets(args.clean_targets),
+        clean_residual=bool(args.clean_residual),
+        clean_only=bool(args.clean_only),
+        clean_suffix=args.clean_suffix,
+        erase_boxes=tuple(erase_boxes),
     )
 
     if args.watch:
@@ -1751,8 +1872,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             res = apply_watermark(src, dst, cfg)
             results.append(res)
             if not args.quiet and not args.as_json:
+                clean_tag = ""
+                if res.get("cleaned"):
+                    kinds = ",".join(str(d.get("kind")) for d in res["cleaned"])
+                    clean_tag = f", cleaned={kinds}"
                 sys.stderr.write(
-                    f"[OK] {src.name} -> {dst} ({res['width']}x{res['height']}, {res['theme']}, L={res['luminance']})\n"
+                    f"[OK] {src.name} -> {dst} ({res['width']}x{res['height']}, {res['style']}{clean_tag})\n"
                 )
         except Exception as exc:
             errors.append({"source": str(src), "error": str(exc)})

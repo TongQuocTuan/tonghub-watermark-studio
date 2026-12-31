@@ -54,7 +54,7 @@ tools**, **GitHub READMEs**, or **3D-printed FDM enclosures** for the user.
 ### 4. Automated Post-Build Verification (Mandatory Before Shipping)
 Run [scripts/verify_branding.py](./scripts/verify_branding.py) against build outputs before delivering:
 ```bash
-python3 /home/antigravity/.gemini/skills/tong-videcode-branding/scripts/verify_branding.py \
+python3 <skill_dir>/scripts/verify_branding.py \
   --bin <path/to/firmware.bin> \
   --src <path/to/project_dir> \
   --release <path/to/release_dir>

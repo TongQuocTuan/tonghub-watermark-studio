@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 APP_ID = "tonghub-watermark-studio"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 APP_DIR = Path(__file__).resolve().parent
 HTML_PATH = APP_DIR / "tonghub_watermark_studio.html"
 WM_DIR = APP_DIR / "watermarks"
@@ -72,6 +72,11 @@ ALLOWED_CONFIG_KEYS = {
     "watermark_shape",
     "brand_text",
     "author",
+    "auto_clean",
+    "clean_targets",
+    "clean_residual",
+    "clean_only",
+    "clean_suffix",
 }
 ALLOWED_WM_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif"}
 

@@ -3,338 +3,106 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TongHub — Auto Watermark Studio v1.1.0</title>
+  <title>TongHub — Auto Watermark Studio v1.2.0</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309090B'/%3E%3Cpath d='M 14 10 H 38 V 50 L 34 54 H 26 V 22 H 10 V 14 Z' fill='%23FFFFFF'/%3E%3Ccircle cx='48' cy='16' r='6.2' fill='%23F97316'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #09090b;
-      --surface: #111114;
-      --card: #18181b;
-      --border: #27272a;
-      --fg: #fafafa;
-      --muted: #a1a1aa;
-      --trace: #ffffff;
-      --accent: #f97316;
-      --accent-hover: #fb923c;
-      --accent-soft: rgba(249, 115, 22, 0.14);
-      --danger: #ef4444;
-      --ok: #22c55e;
+      --bg: #09090b; --surface: #111114; --card: #18181b; --border: #27272a;
+      --fg: #fafafa; --muted: #a1a1aa; --trace: #ffffff;
+      --accent: #f97316; --accent-hover: #fb923c; --accent-soft: rgba(249,115,22,0.14);
+      --danger: #ef4444; --ok: #22c55e; --ok-soft: rgba(34,197,94,0.14);
       --radius: 14px;
       --mono: "JetBrains Mono", "Space Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --sans: "Be Vietnam Pro", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
     }
     html[data-theme="light"] {
-      --bg: #fafafa;
-      --surface: #f4f4f5;
-      --card: #ffffff;
-      --border: #e4e4e7;
-      --fg: #09090b;
-      --muted: #52525b;
-      --trace: #09090b;
-      --accent: #ea580c;
-      --accent-hover: #c2410c;
-      --accent-soft: rgba(234, 88, 12, 0.12);
+      --bg: #fafafa; --surface: #f4f4f5; --card: #ffffff; --border: #e4e4e7;
+      --fg: #09090b; --muted: #52525b; --trace: #09090b;
+      --accent: #ea580c; --accent-hover: #c2410c; --accent-soft: rgba(234,88,12,0.12);
     }
     *, *::before, *::after { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: var(--sans);
-      background: var(--bg);
-      color: var(--fg);
-      line-height: 1.45;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      -webkit-font-smoothing: antialiased;
-    }
+    body { margin: 0; font-family: var(--sans); background: var(--bg); color: var(--fg); line-height: 1.45; min-height: 100vh; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
     button, input, select { font-family: inherit; color: inherit; }
-    .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+    .app-header { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .brand-row { display: inline-flex; align-items: center; gap: 10px; }
     .brand-title { font-weight: 600; font-size: 15px; letter-spacing: -0.02em; }
     .brand-sub { color: var(--muted); font-size: 12px; }
     .hdr-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .pill-badge {
-      font-family: var(--mono);
-      font-size: 11px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--fg);
-    }
-    .pill-dot {
-      display: inline-block;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-      margin-right: 5px;
-      vertical-align: middle;
-    }
+    .pill-badge { font-family: var(--mono); font-size: 11px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--fg); }
+    .pill-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 5px; vertical-align: middle; }
     .pill-dot.ok { background: var(--ok); }
-    .icon-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      height: 31px;
-      padding: 0 10px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
+    .icon-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 30px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--card); font-size: 11.5px; font-weight: 500; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease; }
     .icon-btn:hover { border-color: var(--accent); }
+    .icon-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--fg); }
     .icon-btn.danger:hover { border-color: var(--danger); color: var(--danger); }
-    .main-grid {
-      flex: 1;
-      width: 100%;
-      max-width: 1360px;
-      margin: 0 auto;
-      padding: 16px;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 372px;
-      gap: 16px;
-      align-items: start;
-    }
-    @media (max-width: 980px) {
-      .main-grid { grid-template-columns: minmax(0, 1fr); }
-    }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-    }
-    .stage-panel { display: flex; flex-direction: column; gap: 12px; }
+    .main-grid { flex: 1; width: 100%; max-width: 1380px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr) 376px; gap: 16px; align-items: start; }
+    @media (max-width: 980px) { .main-grid { grid-template-columns: minmax(0, 1fr); } }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .stage-panel { display: flex; flex-direction: column; gap: 11px; }
     .stage-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-    .meta-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+    .meta-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
     .meta-chip { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 3px 8px; }
     .meta-chip strong { color: var(--fg); font-weight: 600; }
+    .meta-chip.clean-hit { border-color: var(--ok); background: var(--ok-soft); color: var(--fg); }
     .checker {
       background-color: var(--bg);
-      background-image:
-        linear-gradient(45deg, rgba(128,128,128,0.10) 25%, transparent 25%),
-        linear-gradient(-45deg, rgba(128,128,128,0.10) 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, rgba(128,128,128,0.10) 75%),
-        linear-gradient(-45deg, transparent 75%, rgba(128,128,128,0.10) 75%);
-      background-size: 18px 18px;
-      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+      background-image: linear-gradient(45deg, rgba(128,128,128,0.10) 25%, transparent 25%), linear-gradient(-45deg, rgba(128,128,128,0.10) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(128,128,128,0.10) 75%), linear-gradient(-45deg, transparent 75%, rgba(128,128,128,0.10) 75%);
+      background-size: 18px 18px; background-position: 0 0, 0 9px, 9px -9px, -9px 0;
     }
-    .canvas-shell {
-      position: relative;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      min-height: 360px;
-      max-height: 62vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      padding: 12px;
-      transition: border-color 0.15s ease;
-    }
+    .canvas-shell { position: relative; border: 1px solid var(--border); border-radius: 12px; min-height: 360px; max-height: 62vh; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 12px; transition: border-color 0.15s ease; }
     .canvas-shell.drag-over { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent-soft); }
-    #previewCanvas {
-      max-width: 100%;
-      max-height: calc(62vh - 26px);
-      width: auto;
-      height: auto;
-      border-radius: 6px;
-      display: block;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-    }
-    .drop-banner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      background: var(--surface);
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .drop-banner strong { color: var(--fg); }
-    .compare-badge {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      background: rgba(9, 9, 11, 0.84);
-      color: #fafafa;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      font-family: var(--mono);
-      font-size: 11px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.12s ease;
-    }
+    .canvas-shell.erase-mode #previewCanvas { cursor: crosshair; }
+    #previewCanvas { max-width: 100%; max-height: calc(62vh - 26px); width: auto; height: auto; border-radius: 6px; display: block; box-shadow: 0 10px 30px rgba(0,0,0,0.35); touch-action: none; user-select: none; }
+    .compare-badge { position: absolute; top: 12px; left: 12px; background: rgba(9,9,11,0.84); color: #fafafa; border: 1px solid rgba(255,255,255,0.18); font-family: var(--mono); font-size: 11px; padding: 3px 9px; border-radius: 999px; pointer-events: none; opacity: 0; transition: opacity 0.12s ease; }
     .compare-badge.show { opacity: 1; }
+    .erase-hint { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(249,115,22,0.92); color: #fff; font-size: 11.5px; font-weight: 500; padding: 4px 12px; border-radius: 999px; pointer-events: none; }
+    .drop-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border: 1px dashed var(--border); border-radius: 10px; background: var(--surface); font-size: 12px; color: var(--muted); }
+    .drop-banner strong { color: var(--fg); }
     .queue-bar { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
     .queue-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
     .filmstrip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
-    .thumb-item {
-      position: relative;
-      flex: 0 0 68px;
-      height: 68px;
-      border-radius: 9px;
-      border: 2px solid var(--border);
-      overflow: hidden;
-      cursor: pointer;
-      background: var(--surface);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: border-color 0.15s ease;
-    }
+    .thumb-item { position: relative; flex: 0 0 64px; height: 64px; border-radius: 9px; border: 2px solid var(--border); overflow: hidden; cursor: pointer; background: var(--surface); display: flex; align-items: center; justify-content: center; transition: border-color 0.15s ease; }
     .thumb-item.active { border-color: var(--accent); }
     .thumb-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .thumb-item.wm-lib { flex: 0 0 58px; height: 58px; padding: 4px; flex-direction: column; gap: 2px; font-size: 10px; color: var(--muted); }
+    .thumb-item.wm-lib { flex: 0 0 56px; height: 56px; padding: 4px; flex-direction: column; gap: 2px; font-size: 10px; color: var(--muted); }
     .thumb-item.wm-lib img { object-fit: contain; }
-    .thumb-rm {
-      position: absolute;
-      top: 2px;
-      right: 2px;
-      width: 17px;
-      height: 17px;
-      border: none;
-      border-radius: 50%;
-      background: rgba(9, 9, 11, 0.85);
-      color: #fff;
-      font-size: 11px;
-      line-height: 17px;
-      text-align: center;
-      padding: 0;
-      cursor: pointer;
-    }
+    .thumb-rm { position: absolute; top: 2px; right: 2px; width: 17px; height: 17px; border: none; border-radius: 50%; background: rgba(9,9,11,0.85); color: #fff; font-size: 11px; line-height: 17px; text-align: center; padding: 0; cursor: pointer; }
     .thumb-rm:hover { background: var(--danger); }
-    .controls-panel { display: flex; flex-direction: column; gap: 12px; }
-    .ctrl-group { display: flex; flex-direction: column; gap: 7px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .controls-panel { display: flex; flex-direction: column; gap: 11px; }
+    .ctrl-group { display: flex; flex-direction: column; gap: 7px; padding-bottom: 11px; border-bottom: 1px solid var(--border); }
     .ctrl-group:last-of-type { border-bottom: none; padding-bottom: 0; }
+    .ctrl-group.dimmed { opacity: 0.45; pointer-events: none; }
     .ctrl-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 500; }
     .ctrl-val { font-family: var(--mono); font-size: 11px; color: var(--muted); }
     .seg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .seg-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .seg-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .seg-btn {
-      padding: 6px 5px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 11.5px;
-      font-weight: 500;
-      cursor: pointer;
-      color: var(--muted);
-      transition: all 0.14s ease;
-    }
+    .seg-btn { padding: 6px 5px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); font-size: 11.5px; font-weight: 500; cursor: pointer; color: var(--muted); transition: all 0.14s ease; }
     .seg-btn:hover { color: var(--fg); border-color: var(--muted); }
     .seg-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--fg); }
     .pos-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-    .pos-btn {
-      height: 34px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--muted);
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
+    .pos-btn { height: 33px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); font-family: var(--mono); font-size: 11px; color: var(--muted); cursor: pointer; transition: all 0.14s ease; }
     .pos-btn:hover { border-color: var(--muted); color: var(--fg); }
     .pos-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--fg); }
     input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; margin: 0; }
-    .text-input, .select-input {
-      width: 100%;
-      height: 32px;
-      padding: 0 9px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 12px;
-      outline: none;
-    }
+    .text-input, .select-input { width: 100%; height: 31px; padding: 0 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); font-size: 12px; outline: none; }
     .text-input:focus, .select-input:focus { border-color: var(--accent); }
     .url-row { display: flex; gap: 6px; }
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .switch-row { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
+    .switch-row { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--muted); cursor: pointer; user-select: none; }
     .switch-row input { accent-color: var(--accent); margin: 0; }
-    .wm-preview-box {
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      height: 88px;
-      padding: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      outline: none;
-      cursor: pointer;
-      transition: border-color 0.15s ease;
-    }
-    .wm-preview-box:focus, .wm-preview-box.drag-over {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px var(--accent-soft);
-    }
-    #wmPreviewCanvas { max-width: 100%; max-height: 70px; width: auto; height: auto; display: block; }
+    .wm-preview-box { border: 1px dashed var(--border); border-radius: 10px; height: 82px; padding: 8px; display: flex; align-items: center; justify-content: center; position: relative; outline: none; cursor: pointer; transition: border-color 0.15s ease; }
+    .wm-preview-box:focus, .wm-preview-box.drag-over { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    #wmPreviewCanvas { max-width: 100%; max-height: 64px; width: auto; height: auto; display: block; }
     .wm-preview-hint { font-size: 11px; color: var(--muted); text-align: center; pointer-events: none; }
-    .wm-subbox {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .wm-subbox { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 9px; display: flex; flex-direction: column; gap: 7px; }
     .mini-note { font-size: 11px; color: var(--muted); line-height: 1.35; }
     .mini-note.err { color: var(--danger); }
     .mini-note.ok { color: var(--ok); }
-    .btn-primary {
-      width: 100%;
-      height: 36px;
-      border-radius: 10px;
-      border: none;
-      background: var(--accent);
-      color: #ffffff;
-      font-weight: 600;
-      font-size: 12.5px;
-      cursor: pointer;
-      transition: background 0.15s ease, opacity 0.15s ease;
-    }
+    .btn-primary { width: 100%; height: 36px; border-radius: 10px; border: none; background: var(--accent); color: #ffffff; font-weight: 600; font-size: 12.5px; cursor: pointer; transition: background 0.15s ease, opacity 0.15s ease; }
     .btn-primary:hover { background: var(--accent-hover); }
     .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-secondary {
-      width: 100%;
-      height: 34px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--fg);
-      font-weight: 500;
-      font-size: 12px;
-      cursor: pointer;
-      transition: border-color 0.15s ease;
-    }
+    .btn-secondary { width: 100%; height: 33px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--fg); font-weight: 500; font-size: 12px; cursor: pointer; transition: border-color 0.15s ease; }
     .btn-secondary:hover { border-color: var(--accent); }
     .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
     .progress-wrap { display: none; flex-direction: column; gap: 5px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
@@ -344,42 +112,13 @@
     .status-note { font-size: 11.5px; color: var(--muted); min-height: 16px; }
     .status-note.ok { color: var(--ok); }
     .status-note.err { color: var(--danger); }
-    .ts-brand-footer {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 18px;
-      margin-top: auto;
-      border-top: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      font-size: 12.5px;
-    }
+    .ts-brand-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px; margin-top: auto; border-top: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 12.5px; }
     .ts-brand-left { display: inline-flex; align-items: center; gap: 9px; }
     .ts-brand-name { color: var(--fg); font-weight: 600; letter-spacing: -0.01em; }
-    .ts-ver-btn {
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--fg);
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 3px 10px;
-      cursor: pointer;
-    }
+    .ts-ver-btn { font-family: var(--mono); font-size: 11.5px; color: var(--fg); background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
     .ts-ver-btn:hover { border-color: var(--accent); }
-    .ts-about-dialog {
-      padding: 0;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      background: var(--card);
-      color: var(--fg);
-      width: min(410px, calc(100vw - 32px));
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
-    }
-    .ts-about-dialog::backdrop { background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(4px); }
+    .ts-about-dialog { padding: 0; border: 1px solid var(--border); border-radius: 16px; background: var(--card); color: var(--fg); width: min(420px, calc(100vw - 32px)); box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+    .ts-about-dialog::backdrop { background: rgba(0,0,0,0.65); backdrop-filter: blur(4px); }
     .ts-about-body { padding: 18px; }
     .ts-about-hdr { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
     .ts-about-id { display: flex; align-items: center; gap: 12px; }
@@ -400,7 +139,7 @@
       </svg>
       <div>
         <div class="brand-title">TongHub Auto Watermark Studio</div>
-        <div class="brand-sub">Chamfer T hoặc chuyển ảnh bất kỳ thành watermark · Hàng loạt &amp; ZIP</div>
+        <div class="brand-sub">Tự xoá logo Gemini / Gemini Notebook + đóng dấu Chamfer T hoặc logo riêng</div>
       </div>
     </div>
     <div class="hdr-actions">
@@ -415,18 +154,20 @@
         <div class="meta-strip">
           <span class="meta-chip" id="metaName"><strong>demo-preview.png</strong></span>
           <span class="meta-chip" id="metaSize">1200 × 800</span>
+          <span class="meta-chip" id="metaClean">Chưa dò logo AI</span>
           <span class="meta-chip" id="metaDetect">Auto → Dark</span>
         </div>
         <button id="compareBtn" class="icon-btn" type="button">Giữ để xem ảnh gốc</button>
       </div>
 
-      <div id="dropZone" class="canvas-shell checker" title="Kéo thả ảnh cần đóng dấu vào đây hoặc nhấn Ctrl+V">
+      <div id="dropZone" class="canvas-shell checker" title="Kéo thả ảnh cần xử lý vào đây hoặc nhấn Ctrl+V">
         <canvas id="previewCanvas"></canvas>
         <div id="compareBadge" class="compare-badge">ẢNH GỐC</div>
+        <div id="eraseHint" class="erase-hint hidden">Kéo chuột vẽ khung xoá logo thủ công (bấm lại nút để thoát)</div>
       </div>
 
       <div class="drop-banner">
-        <span>Kéo thả ảnh cần đóng dấu vào khung trên, <strong>Ctrl+V</strong> dán ảnh, hoặc chọn file.</span>
+        <span>Kéo thả ảnh vào khung trên, <strong>Ctrl+V</strong> dán ảnh, hoặc chọn file. (Mọi thao tác xử lý cục bộ 100%.)</span>
         <div style="display:flex;gap:8px;">
           <input id="fileInput" type="file" multiple accept="image/*" class="hidden" />
           <button id="pickFilesBtn" class="icon-btn" type="button">+ Thêm ảnh</button>
@@ -436,7 +177,7 @@
 
       <div class="queue-bar">
         <div class="queue-head">
-          <span id="queueSummary">Hàng đợi: 1 ảnh (đang xem ảnh mẫu)</span>
+          <span id="queueSummary">Hàng đợi: 1 ảnh (đang xem ảnh mẫu có ngôi sao Gemini)</span>
           <button id="clearQueueBtn" class="icon-btn danger" type="button" style="height:26px;font-size:11px;">Xoá hàng đợi</button>
         </div>
         <div id="filmstrip" class="filmstrip"></div>
@@ -444,8 +185,41 @@
     </section>
 
     <aside class="panel controls-panel">
-      <!-- v1.1.0 Watermark Source & Converter -->
+      <!-- v1.2.0 Auto Clean AI Logos -->
       <div class="ctrl-group">
+        <div class="ctrl-label-row">
+          <span>Tự xoá logo AI (Gemini / Notebook)</span>
+          <span class="ctrl-val" id="cleanModeVal">auto</span>
+        </div>
+        <div class="seg-grid" id="cleanModeGroup">
+          <button class="seg-btn active" type="button" data-clean="auto">Tự động</button>
+          <button class="seg-btn" type="button" data-clean="force">Ép xoá</button>
+          <button class="seg-btn" type="button" data-clean="off">Tắt</button>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <label class="switch-row"><input id="cleanGeminiChk" type="checkbox" checked /> Ngôi sao Gemini</label>
+          <label class="switch-row"><input id="cleanNotebookChk" type="checkbox" checked /> Gemini Notebook</label>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <label class="switch-row"><input id="cleanResidualChk" type="checkbox" checked /> Khử viền JPEG</label>
+          <label class="switch-row"><input id="showOverlayChk" type="checkbox" checked /> Hiện khung dò</label>
+        </div>
+        <label class="switch-row" style="color:var(--fg);font-weight:500;">
+          <input id="cleanOnlyChk" type="checkbox" /> Chỉ xoá logo (không đóng dấu mới)
+        </label>
+
+        <div class="wm-subbox" style="gap:6px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="eraseToggleBtn" class="icon-btn" type="button" style="flex:1;">+ Khoanh xoá thủ công</button>
+            <button id="eraseUndoBtn" class="icon-btn" type="button">Hoàn tác</button>
+            <button id="eraseClearBtn" class="icon-btn danger" type="button">Xoá (0)</button>
+          </div>
+          <div id="cleanReadout" class="mini-note">Sẵn sàng tự dò logo góc dưới phải.</div>
+        </div>
+      </div>
+
+      <!-- v1.1.0 Watermark Source & Converter -->
+      <div class="ctrl-group wm-step-group">
         <div class="ctrl-label-row">
           <span>Nguồn Watermark</span>
           <span class="ctrl-val" id="wmSourceVal">TongHub</span>
@@ -454,37 +228,29 @@
           <button class="seg-btn active" type="button" data-src="default">TongHub (Mặc định)</button>
           <button class="seg-btn" type="button" data-src="custom">Ảnh tùy chỉnh</button>
         </div>
-
         <div id="wmLibStrip" class="filmstrip" style="padding-top:2px;"></div>
-
         <div id="customWmPanel" class="wm-subbox hidden">
           <div id="wmDropBox" class="wm-preview-box checker" tabindex="0" title="Click rồi nhấn Ctrl+V, hoặc kéo-thả ảnh watermark vào đây">
             <canvas id="wmPreviewCanvas" class="hidden"></canvas>
             <div id="wmEmptyHint" class="wm-preview-hint">Kéo thả logo/ảnh vào đây<br/>hoặc click rồi nhấn <strong>Ctrl+V</strong></div>
           </div>
-
           <div class="url-row">
-            <input id="wmUrlInput" class="text-input" type="url" placeholder="Dán URL ảnh trên mạng (https://...)" />
+            <input id="wmUrlInput" class="text-input" type="url" placeholder="Dán URL ảnh trên mạng (http/https)" />
             <button id="wmFetchBtn" class="icon-btn" type="button" style="flex-shrink:0;">Tải URL</button>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <input id="wmFileInput" type="file" accept="image/*" class="hidden" />
             <button id="wmPickBtn" class="icon-btn" type="button" style="flex:1;">+ Chọn file</button>
             <button id="wmPasteBtn" class="icon-btn" type="button" style="flex:1;">Dán Clipboard</button>
-            <button id="wmSaveLibBtn" class="icon-btn" type="button" title="Lưu watermark hiện tại vào thư viện">Lưu TV</button>
+            <button id="wmSaveLibBtn" class="icon-btn" type="button">Lưu TV</button>
           </div>
           <div id="wmStatus" class="mini-note">Hỗ trợ PNG, JPG, WebP, SVG, BMP.</div>
-
-          <div class="ctrl-label-row" style="margin-top:2px;">
-            <span>Preset chuyển đổi</span>
-          </div>
           <div class="seg-grid four" id="wmPresetGroup">
             <button class="seg-btn active" type="button" data-preset="original">Gốc</button>
             <button class="seg-btn" type="button" data-preset="nobg">Tách nền</button>
             <button class="seg-btn" type="button" data-preset="mono">Đơn sắc</button>
             <button class="seg-btn" type="button" data-preset="seal">Tròn</button>
           </div>
-
           <label class="switch-row"><input id="wmRemoveBg" type="checkbox" /> Tách nền đơn sắc (Flood-fill viền)</label>
           <div id="wmBgControls" class="hidden" style="display:flex;flex-direction:column;gap:6px;">
             <select id="wmBgMode" class="select-input">
@@ -497,13 +263,10 @@
             <div class="ctrl-label-row"><span>Làm mềm viền</span><span class="ctrl-val" id="wmFeatherVal">12</span></div>
             <input id="wmFeatherRange" type="range" min="0" max="30" step="1" value="12" />
           </div>
-
           <div style="display:flex;gap:12px;flex-wrap:wrap;">
             <label class="switch-row"><input id="wmTrim" type="checkbox" checked /> Cắt viền thừa</label>
             <label class="switch-row"><input id="wmMono" type="checkbox" /> Đơn sắc Sáng/Tối</label>
           </div>
-
-          <div class="ctrl-label-row"><span>Bo khung con dấu</span></div>
           <div class="seg-grid" id="wmShapeGroup">
             <button class="seg-btn active" type="button" data-shape="none">Không</button>
             <button class="seg-btn" type="button" data-shape="rounded">Bo góc</button>
@@ -512,7 +275,7 @@
         </div>
       </div>
 
-      <div class="ctrl-group">
+      <div class="ctrl-group wm-step-group">
         <div class="ctrl-label-row"><span>Kiểu dấu (Style)</span><span class="ctrl-val" id="styleVal">pill</span></div>
         <div class="seg-grid" id="styleGroup">
           <button class="seg-btn active" type="button" data-style="pill">Pill</button>
@@ -523,7 +286,7 @@
         </div>
       </div>
 
-      <div class="ctrl-group">
+      <div class="ctrl-group wm-step-group">
         <div class="ctrl-label-row"><span>Vị trí neo (Position)</span><span class="ctrl-val" id="posVal">bottom-left</span></div>
         <div class="pos-grid" id="posGroup">
           <button class="pos-btn" type="button" data-pos="top-left">TL</button>
@@ -535,7 +298,7 @@
         </div>
       </div>
 
-      <div class="ctrl-group">
+      <div class="ctrl-group wm-step-group">
         <div class="ctrl-label-row"><span>Tương phản (Theme)</span><span class="ctrl-val" id="themeDetectVal">Auto</span></div>
         <div class="seg-grid" id="themeGroup">
           <button class="seg-btn active" type="button" data-theme="auto">Auto</button>
@@ -544,7 +307,7 @@
         </div>
       </div>
 
-      <div class="ctrl-group">
+      <div class="ctrl-group wm-step-group">
         <div class="ctrl-label-row"><span>Tỉ lệ (Scale)</span><span class="ctrl-val" id="scaleVal">100%</span></div>
         <input id="scaleRange" type="range" min="50" max="200" step="5" value="100" />
         <div class="ctrl-label-row" style="margin-top:4px;"><span>Độ đậm (Opacity)</span><span class="ctrl-val" id="opacityVal">90%</span></div>
@@ -553,14 +316,14 @@
         <input id="marginRange" type="range" min="1" max="8" step="0.2" value="2.8" />
       </div>
 
-      <div class="ctrl-group">
+      <div class="ctrl-group wm-step-group">
         <div class="ctrl-label-row">
           <span>Nhãn chữ (Text)</span>
           <label class="switch-row"><input id="showLabelToggle" type="checkbox" checked /> Kèm chữ</label>
         </div>
         <div id="labelFields" style="display:flex;flex-direction:column;gap:6px;">
           <input id="brandTextInput" class="text-input" type="text" value="" placeholder="Tiêu đề riêng (trống = TongHub khi mặc định)" />
-          <input id="subInput" class="text-input" type="text" value="© 2026 · All rights reserved" placeholder="Dòng phụ (ví dụ: © 2026 · All rights reserved)" />
+          <input id="subInput" class="text-input" type="text" value="© 2026 · All rights reserved" placeholder="Dòng phụ" />
         </div>
       </div>
 
@@ -597,7 +360,7 @@
     </aside>
   </main>
 
-  <footer id="ts-brand-footer" class="ts-brand-footer" data-project="Auto Watermark Studio" data-version="1.1.0">
+  <footer id="ts-brand-footer" class="ts-brand-footer" data-project="Auto Watermark Studio" data-version="1.2.0">
     <div class="ts-brand-left">
       <svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">
         <path d="M 14 10 H 38 V 50 L 34 54 H 26 V 22 H 10 V 14 Z" fill="var(--trace)" />
@@ -605,7 +368,7 @@
       </svg>
       <span>Built by <strong class="ts-brand-name">TongHub</strong> · Auto Watermark Studio</span>
     </div>
-    <button id="ts-open-about" class="ts-ver-btn" type="button" title="Thông tin công cụ / About">v1.1.0</button>
+    <button id="ts-open-about" class="ts-ver-btn" type="button" title="Thông tin công cụ / About">v1.2.0</button>
   </footer>
 
   <dialog id="ts-about-dialog" class="ts-about-dialog" aria-label="Thông tin TongHub Auto Watermark Studio">
@@ -616,15 +379,12 @@
             <path d="M 14 10 H 38 V 50 L 34 54 H 26 V 22 H 10 V 14 Z" fill="var(--trace)" />
             <circle cx="48" cy="16" r="6.2" fill="var(--accent)" />
           </svg>
-          <div>
-            <div class="ts-brand-name" style="font-size:15px">TongHub</div>
-            <div style="font-size:12px;color:var(--muted)">Auto Watermark Studio · v1.1.0</div>
-          </div>
+          <div><div class="ts-brand-name" style="font-size:15px">TongHub</div><div style="font-size:12px;color:var(--muted)">Auto Watermark Studio · v1.2.0</div></div>
         </div>
         <button id="ts-close-about" class="ts-about-close" type="button" aria-label="Đóng">×</button>
       </div>
       <div class="ts-about-grid">
-        <div class="ts-about-cell"><div class="ts-about-label">Engine</div><div class="ts-about-val">Canvas 2D + JS ZIP</div></div>
+        <div class="ts-about-cell"><div class="ts-about-label">AI Cleaner</div><div class="ts-about-val">Gemini + Notebook</div></div>
         <div class="ts-about-cell"><div class="ts-about-label">Custom WM</div><div class="ts-about-val">RemoveBG · Mono · Seal</div></div>
         <div class="ts-about-cell"><div class="ts-about-label">Mode</div><div id="aboutModeVal" class="ts-about-val">Offline Local</div></div>
         <div class="ts-about-cell"><div class="ts-about-label">License</div><div class="ts-about-val">MIT · TongHub</div></div>
@@ -635,9 +395,8 @@
   <script>
     (function () {
       "use strict";
-
       const BRAND = "TongHub";
-      const STORAGE_KEY = "tonghub_watermark_preset_v11";
+      const STORAGE_KEY = "tonghub_watermark_preset_v12";
       const LIB_KEY = "tonghub_wm_library_v1";
       const MAX_LOCAL_LIB = 12;
       const CHAMFER_T = [[14,10],[38,10],[38,50],[34,54],[26,54],[26,22],[10,22],[10,14]];
@@ -646,1306 +405,1027 @@
         light:{ bg:[250,250,250], border:[228,228,231], fg:[9,9,11], muted:[82,82,91], accent:[234,88,12], ring:"rgba(9,9,11,0.22)" },
       };
       const DEFAULT_CFG = {
-        wmSource: "default", // "default" | "custom"
-        wmRemoveBg: false,
-        wmBgMode: "auto",
-        wmBgTol: 38,
-        wmBgFeather: 12,
-        wmTrim: true,
-        wmMono: false,
-        wmShape: "none",
-        style: "pill",
-        pos: "bottom-left",
-        theme: "auto",
-        scale: 100,
-        opacity: 90,
-        margin: 2.8,
-        showLabel: true,
-        brandText: "",
-        subtitle: "© 2026 · All rights reserved",
-        format: "image/jpeg",
-        quality: 95,
-        suffix: "_tonghub",
-        uiTheme: "dark",
+        autoClean: "auto", cleanGemini: true, cleanNotebook: true, cleanResidual: true, cleanOnly: false, showOverlay: true,
+        wmSource: "default", wmRemoveBg: false, wmBgMode: "auto", wmBgTol: 38, wmBgFeather: 12,
+        wmTrim: true, wmMono: false, wmShape: "none",
+        style: "pill", pos: "bottom-left", theme: "auto", scale: 100, opacity: 90, margin: 2.8,
+        showLabel: true, brandText: "", subtitle: "© 2026 · All rights reserved",
+        format: "image/jpeg", quality: 95, suffix: "_tonghub", suffixCustom: false, uiTheme: "dark",
       };
-
       const state = {
-        cfg: loadCfg(),
-        serverMode: false,
-        queue: [],
-        activeIdx: 0,
-        showOriginal: false,
-        wmLibrary: [], // { id, name, dataUrl?, serverPath?, serverName?, url? }
-        activeWm: null, // { id, name, img, dataUrl, serverPath, serverName }
-        wmProcCache: new Map(),
+        cfg: loadCfg(), serverMode: false, queue: [], activeIdx: 0, showOriginal: false,
+        eraseMode: false, dragBox: null, wmLibrary: [], activeWm: null,
+        wmProcCache: new Map(), cleanCache: new Map(), lastDetections: [],
       };
-
       const $ = (id) => document.getElementById(id);
-      const previewCanvas = $("previewCanvas");
-      const dropZone = $("dropZone");
-      const wmDropBox = $("wmDropBox");
+      const previewCanvas = $("previewCanvas"), dropZone = $("dropZone"), wmDropBox = $("wmDropBox");
 
-      function loadCfg() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) return Object.assign({}, DEFAULT_CFG, JSON.parse(raw));
-        } catch (_) {}
-        return Object.assign({}, DEFAULT_CFG);
-      }
-      function saveCfg() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.cfg)); } catch (_) {}
-      }
-
-      function setStatus(msg, cls) {
-        const el = $("statusNote");
-        el.textContent = msg || "";
-        el.className = "status-note" + (cls ? " " + cls : "");
-      }
-      function setWmStatus(msg, cls) {
-        const el = $("wmStatus");
-        el.textContent = msg || "";
-        el.className = "mini-note" + (cls ? " " + cls : "");
-      }
-
-      function rgbaStr(rgb, a) {
-        return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
-      }
+      function loadCfg() { try { const r = localStorage.getItem(STORAGE_KEY); if (r) return Object.assign({}, DEFAULT_CFG, JSON.parse(r)); } catch (_) {} return Object.assign({}, DEFAULT_CFG); }
+      function saveCfg() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.cfg)); } catch (_) {} }
+      function setStatus(msg, cls) { const el = $("statusNote"); el.textContent = msg || ""; el.className = "status-note" + (cls ? " " + cls : ""); }
+      function setWmStatus(msg, cls) { const el = $("wmStatus"); el.textContent = msg || ""; el.className = "mini-note" + (cls ? " " + cls : ""); }
+      function rgbaStr(rgb, a) { return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${Math.max(0,Math.min(1,a)).toFixed(3)})`; }
       function roundRectPath(ctx, x, y, w, h, r) {
-        const rr = Math.min(r, w / 2, h / 2);
-        ctx.beginPath();
-        ctx.moveTo(x + rr, y);
-        ctx.arcTo(x + w, y, x + w, y + h, rr);
-        ctx.arcTo(x + w, y + h, x, y + h, rr);
-        ctx.arcTo(x, y + h, x, y, rr);
-        ctx.arcTo(x, y, x + w, y, rr);
-        ctx.closePath();
+        const rr = Math.min(r, w/2, h/2);
+        ctx.beginPath(); ctx.moveTo(x+rr,y); ctx.arcTo(x+w,y,x+w,y+h,rr); ctx.arcTo(x+w,y+h,x,y+h,rr);
+        ctx.arcTo(x,y+h,x,y,rr); ctx.arcTo(x,y,x+w,y,rr); ctx.closePath();
       }
-      function drawChamferT(ctx, ox, oy, size, fgColor, dotColor) {
-        const k = size / 64;
-        ctx.fillStyle = fgColor;
-        ctx.beginPath();
-        CHAMFER_T.forEach(([px, py], i) => {
-          const x = ox + px * k, y = oy + py * k;
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        });
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = dotColor;
-        ctx.beginPath();
-        ctx.arc(ox + 48 * k, oy + 16 * k, 6.2 * k, 0, Math.PI * 2);
-        ctx.fill();
+      function drawChamferT(ctx, ox, oy, size, fg, dot) {
+        const k = size / 64; ctx.fillStyle = fg; ctx.beginPath();
+        CHAMFER_T.forEach(([px,py],i)=> i===0 ? ctx.moveTo(ox+px*k,oy+py*k) : ctx.lineTo(ox+px*k,oy+py*k));
+        ctx.closePath(); ctx.fill(); ctx.fillStyle = dot; ctx.beginPath(); ctx.arc(ox+48*k, oy+16*k, 6.2*k, 0, Math.PI*2); ctx.fill();
+      }
+      function median(arr) {
+        if (!arr.length) return 0;
+        const s = arr.slice().sort((a,b)=>a-b), m = s.length >> 1;
+        return (s.length & 1) ? s[m] : 0.5 * (s[m-1] + s[m]);
+      }
+      function stdDev(arr) {
+        if (arr.length < 2) return 0;
+        let sum = 0; for (let i=0;i<arr.length;i++) sum += arr[i];
+        const mean = sum / arr.length;
+        let v = 0; for (let i=0;i<arr.length;i++) { const d = arr[i]-mean; v += d*d; }
+        return Math.sqrt(v / arr.length);
+      }
+      function clampBox(x, y, bw, bh, w, h) {
+        const x0 = Math.max(0, Math.min(w-1, Math.floor(x)));
+        const y0 = Math.max(0, Math.min(h-1, Math.floor(y)));
+        const x1 = Math.max(x0+1, Math.min(w, Math.ceil(x+bw)));
+        const y1 = Math.max(y0+1, Math.min(h, Math.ceil(y+bh)));
+        return [x0, y0, x1-x0, y1-y0];
+      }
+      function boxesOverlap(a, b, ratio) {
+        const ix0 = Math.max(a[0], b[0]), iy0 = Math.max(a[1], b[1]);
+        const ix1 = Math.min(a[0]+a[2], b[0]+b[2]), iy1 = Math.min(a[1]+a[3], b[1]+b[3]);
+        if (ix1 <= ix0 || iy1 <= iy0) return false;
+        const inter = (ix1-ix0)*(iy1-iy0);
+        return inter / Math.max(1, Math.min(a[2]*a[3], b[2]*b[3])) >= (ratio || 0.2);
       }
 
       // ------------------------------------------------------------------
-      // Image-to-Watermark Processor (Exact parity with Python Pillow engine)
+      // v1.2.0 AI Logo Cleaner (Calibrated Gemini + NotebookLM + Manual)
       // ------------------------------------------------------------------
-      function sampleCornerBg(data, w, h) {
-        const rs = [], gs = [], bs = [];
-        const corners = [[0,0],[Math.max(0,w-3),0],[0,Math.max(0,h-3)],[Math.max(0,w-3),Math.max(0,h-3)]];
-        for (const [cx, cy] of corners) {
-          for (let y = cy; y < Math.min(h, cy + 3); y++) {
-            for (let x = cx; x < Math.min(w, cx + 3); x++) {
-              const i = (y * w + x) * 4;
-              if (data[i + 3] >= 20) { rs.push(data[i]); gs.push(data[i + 1]); bs.push(data[i + 2]); }
+      function geminiStarMask(dx, dy, radius, p, edge) {
+        p = p || 0.70; edge = edge || 1.0;
+        const ax = Math.abs(dx), ay = Math.abs(dy), lim = radius + edge + 1.0;
+        if (ax > lim || ay > lim || radius <= 0.5) return 0;
+        const invR = 1 / radius, s = Math.pow(ax * invR, p) + Math.pow(ay * invR, p);
+        if (s <= 1e-12) return 1;
+        const invP = 1 / p, val = Math.pow(s, invP);
+        if (val < 0.55) return 1;
+        if (val > 1.45) return 0;
+        const axD = Math.max(ax, 0.25), ayD = Math.max(ay, 0.25), eps = 1e-3;
+        const s0 = Math.pow(Math.pow(axD * invR, p) + Math.pow(ayD * invR, p), invP);
+        const sx = Math.pow(Math.pow((axD + eps) * invR, p) + Math.pow(ayD * invR, p), invP);
+        const sy = Math.pow(Math.pow(axD * invR, p) + Math.pow((ayD + eps) * invR, p), invP);
+        const g = Math.hypot(sx - s0, sy - s0) / eps;
+        const sd = (1 - val) / Math.max(g, 1e-3);
+        return Math.max(0, Math.min(1, 0.5 + sd / Math.max(0.1, edge)));
+      }
+
+      function buildStarSamples(radius, stride) {
+        const lim = Math.ceil(radius + 3.6), raw = [];
+        for (let dy=-lim; dy<=lim; dy+=stride) for (let dx=-lim; dx<=lim; dx+=stride) raw.push([dx, dy, geminiStarMask(dx, dy, radius, 0.70, 1.0)]);
+        if (!raw.length) return [];
+        let mm = 0; for (const it of raw) mm += it[2]; mm /= raw.length;
+        let ns = 0; for (const it of raw) ns += (it[2]-mm)*(it[2]-mm);
+        if (ns < 1e-8) return [];
+        const inv = 1 / Math.sqrt(ns);
+        return raw.map(([dx,dy,v])=>[dx, dy, (v-mm)*inv]);
+      }
+
+      function scoreGeminiPatch(lum, rw, rh, cx, cy, radius, stride) {
+        const lim = Math.ceil(radius + 3), ix = Math.round(cx), iy = Math.round(cy);
+        if (ix-lim<0 || iy-lim<0 || ix+lim>=rw || iy+lim>=rh) return { corr:-1, aEst:0, armC:-999, lCore:0, lBg:0 };
+        const vl=[], vm=[], bg=[], core=[];
+        for (let dy=-lim; dy<=lim; dy+=stride) {
+          const ro=(iy+dy)*rw+ix, fdy=(iy+dy)-cy;
+          for (let dx=-lim; dx<=lim; dx+=stride) {
+            const fdx=(ix+dx)-cx, m=geminiStarMask(fdx, fdy, radius, 0.70, 1.0), lv=lum[ro+dx];
+            vl.push(lv); vm.push(m);
+            if (m>=0.88) core.push(lv); else if (m<=0.01) bg.push(lv);
+          }
+        }
+        const n = vl.length; if (n<12 || !core.length || !bg.length) return { corr:-1, aEst:0, armC:-999, lCore:0, lBg:0 };
+        let ml=0, mm=0; for (let i=0;i<n;i++){ ml+=vl[i]; mm+=vm[i]; } ml/=n; mm/=n;
+        let num=0, dl2=0, dm2=0;
+        for (let i=0;i<n;i++){ const dl=vl[i]-ml, dm=vm[i]-mm; num+=dl*dm; dl2+=dl*dl; dm2+=dm*dm; }
+        const den = Math.sqrt(dl2*dm2), corr = den>1e-6 ? num/den : -1;
+        const lBg = median(bg), lCore = median(core), denomA = Math.max(18, 255-lBg);
+        const aEst = Math.max(0.12, Math.min(0.85, median(core.map((v)=>(v-lBg)/denomA))));
+        const pm = (pxf, pyf) => {
+          const px=Math.round(pxf), py=Math.round(pyf); let acc=0, cnt=0;
+          for (let y=Math.max(0,py-1); y<Math.min(rh,py+2); y++) for (let x=Math.max(0,px-1); x<Math.min(rw,px+2); x++) { acc+=lum[y*rw+x]; cnt++; }
+          return cnt ? acc/cnt : lBg;
+        };
+        const ad=0.65*radius, pd=0.55*radius;
+        const arms=[pm(cx+ad,cy), pm(cx-ad,cy), pm(cx,cy+ad), pm(cx,cy-ad)];
+        const pocs=[pm(cx+pd,cy+pd), pm(cx-pd,cy+pd), pm(cx+pd,cy-pd), pm(cx-pd,cy-pd)];
+        return { corr, aEst, armC: Math.min(...arms) - Math.max(...pocs), lCore, lBg };
+      }
+
+      function detectGeminiSparkle(canvas, mode) {
+        if (mode === "off") return null;
+        const w=canvas.width, h=canvas.height; if (w<96 || h<96) return null;
+        const rw=Math.min(w, Math.max(160, Math.floor(w*0.24)), 340);
+        const rh=Math.min(h, Math.max(160, Math.floor(h*0.24)), 340);
+        const rx0=w-rw, ry0=h-rh;
+        const data = canvas.getContext("2d", { willReadFrequently: true }).getImageData(rx0, ry0, rw, rh).data;
+        const lum = new Float32Array(rw*rh);
+        for (let i=0, j=0; i<lum.length; i++, j+=4) lum[i] = 0.299*data[j] + 0.587*data[j+1] + 0.114*data[j+2];
+
+        const maxR = Math.min(w, h) * 0.14;
+        let radii = [14,16,18,19,21,24,28,34,42,48].filter((r)=>r<=maxR);
+        if (!radii.length) radii = [Math.max(10, maxR)];
+
+        const coarse = [];
+        for (const r of radii) {
+          const stride = Math.max(2, Math.round(r/6)), samples = buildStarSamples(r, stride);
+          if (!samples.length) continue;
+          const step = Math.max(2, Math.round(r/7)), lim = Math.ceil(r+3);
+          const dMin = r+8, dMax = Math.min(Math.min(rw,rh)-r-2, 5.5*r);
+          if (dMax < dMin) continue;
+          const diagTol = Math.max(20, 0.85*r), nS = samples.length;
+          const xS = Math.max(lim, Math.floor(rw-dMax)), xE = Math.min(rw-lim-1, Math.ceil(rw-dMin));
+          const yS = Math.max(lim, Math.floor(rh-dMax)), yE = Math.min(rh-lim-1, Math.ceil(rh-dMin));
+          let best = { corr:-1, r, cx:0, cy:0 };
+          for (let cy=yS; cy<=yE; cy+=step) {
+            const dyB = rh-cy;
+            for (let cx=xS; cx<=xE; cx+=step) {
+              if (Math.abs((rw-cx) - dyB) > diagTol) continue;
+              let sl=0, sl2=0, num=0;
+              for (let k=0; k<nS; k++) { const s=samples[k], lv=lum[(cy+s[1])*rw+(cx+s[0])]; sl+=lv; sl2+=lv*lv; num+=lv*s[2]; }
+              const vt = sl2 - (sl*sl)/nS; if (vt<=25) continue;
+              const c = num / Math.sqrt(vt);
+              if (c > best.corr) best = { corr:c, r, cx, cy };
+            }
+          }
+          if (best.corr > 0.35) coarse.push(best);
+        }
+        coarse.sort((a,b)=>b.corr-a.corr);
+        const seeds = [];
+        for (const hIt of coarse) {
+          if (seeds.every((s)=>Math.hypot(hIt.cx-s.cx, hIt.cy-s.cy)>8 || Math.abs(hIt.r-s.r)>5)) seeds.push(hIt);
+          if (seeds.length >= 3) break;
+        }
+
+        let bestCand = null;
+        for (const s of seeds) {
+          let loc = null;
+          for (const ro of [-1.5,-1,-0.5,0,0.5,1,1.5]) {
+            const r = s.r+ro; if (r<10 || r>maxR+2) continue;
+            const st = r>=26 ? 2 : 1;
+            for (let dy=-3; dy<=3; dy++) for (let dx=-3; dx<=3; dx++) {
+              const sc = scoreGeminiPatch(lum, rw, rh, s.cx+dx, s.cy+dy, r, st);
+              if (sc.corr < 0.35) continue;
+              const rank = sc.corr + (sc.armC>=10 ? 0.04 : -0.10);
+              if (!loc || rank > loc.rank) loc = Object.assign({ rank, cx:s.cx+dx, cy:s.cy+dy, r }, sc);
+            }
+          }
+          if (loc) {
+            let sub = loc;
+            for (const dy of [-0.5,0,0.5]) for (const dx of [-0.5,0,0.5]) {
+              const sc = scoreGeminiPatch(lum, rw, rh, loc.cx+dx, loc.cy+dy, loc.r, 1);
+              const rank = sc.corr + (sc.armC>=10 ? 0.04 : -0.10);
+              if (rank > sub.rank) sub = Object.assign({ rank, cx:loc.cx+dx, cy:loc.cy+dy, r:loc.r }, sc);
+            }
+            for (const dy of [-0.25,0,0.25]) for (const dx of [-0.25,0,0.25]) {
+              const sc = scoreGeminiPatch(lum, rw, rh, sub.cx+dx, sub.cy+dy, sub.r, 1);
+              const rank = sc.corr + (sc.armC>=10 ? 0.04 : -0.10);
+              if (!bestCand || rank > bestCand.rank) bestCand = Object.assign({ rank, cx:sub.cx+dx, cy:sub.cy+dy, r:sub.r }, sc);
             }
           }
         }
-        if (!rs.length) return [255, 255, 255];
-        rs.sort((a,b)=>a-b); gs.sort((a,b)=>a-b); bs.sort((a,b)=>a-b);
-        const m = rs.length >> 1;
-        return [rs[m], gs[m], bs[m]];
-      }
 
-      function removeBgFloodFill(canvas, bgMode, tol, feather) {
-        const w = canvas.width, h = canvas.height;
-        const ctx = canvas.getContext("2d", { willReadFrequently: true });
-        const imgData = ctx.getImageData(0, 0, w, h);
-        const d = imgData.data;
-
-        const perim = [];
-        for (let x = 0; x < w; x++) { perim.push([x, 0]); if (h > 1) perim.push([x, h - 1]); }
-        for (let y = 1; y < h - 1; y++) { perim.push([0, y]); if (w > 1) perim.push([w - 1, y]); }
-
-        if (bgMode === "auto" && perim.length) {
-          let trans = 0;
-          for (const [x, y] of perim) if (d[(y * w + x) * 4 + 3] < 20) trans++;
-          if (trans / perim.length > 0.25) return canvas;
-        }
-
-        let tr = 255, tg = 255, tb = 255;
-        if (bgMode === "black") { tr = 0; tg = 0; tb = 0; }
-        else if (bgMode === "auto") [tr, tg, tb] = sampleCornerBg(d, w, h);
-
-        const tolDist = Math.max(0, Math.min(100, tol)) * 2.55;
-        const featherDist = Math.max(0, Math.min(30, feather)) * 2.55;
-        const tolSq = tolDist * tolDist;
-
-        const mask = new Uint8Array(w * h);
-        const qx = new Int32Array(w * h);
-        const qy = new Int32Array(w * h);
-        let head = 0, tail = 0;
-
-        const isBg = (idx) => {
-          const i = idx * 4;
-          if (d[i + 3] < 16) return true;
-          const dr = d[i] - tr, dg = d[i + 1] - tg, db = d[i + 2] - tb;
-          return (dr * dr + dg * dg + db * db) <= tolSq;
-        };
-
-        for (const [x, y] of perim) {
-          const idx = y * w + x;
-          if (!mask[idx] && isBg(idx)) {
-            mask[idx] = 1;
-            qx[tail] = x; qy[tail] = y; tail++;
+        if (bestCand) {
+          const autoOk = bestCand.corr>=0.72 && bestCand.armC>=10 && bestCand.aEst>=0.14 && bestCand.aEst<=0.82 && bestCand.lCore>bestCand.lBg+8;
+          const forceOk = mode==="force" && bestCand.corr>=0.45;
+          if (autoOk || forceOk) {
+            const cx=rx0+bestCand.cx, cy=ry0+bestCand.cy, pad=Math.ceil(bestCand.r+2.5);
+            return { kind:"gemini", box:clampBox(cx-pad, cy-pad, pad*2+1, pad*2+1, w, h), confidence:Math.min(1,bestCand.corr), alpha:bestCand.aEst, radius:bestCand.r, center:[cx,cy], method:"reverse-alpha-blend" };
           }
         }
-        while (head < tail) {
-          const cx = qx[head], cy = qy[head]; head++;
-          if (cx > 0) { const ni = cy * w + cx - 1; if (!mask[ni] && isBg(ni)) { mask[ni] = 1; qx[tail] = cx - 1; qy[tail] = cy; tail++; } }
-          if (cx + 1 < w) { const ni = cy * w + cx + 1; if (!mask[ni] && isBg(ni)) { mask[ni] = 1; qx[tail] = cx + 1; qy[tail] = cy; tail++; } }
-          if (cy > 0) { const ni = (cy - 1) * w + cx; if (!mask[ni] && isBg(ni)) { mask[ni] = 1; qx[tail] = cx; qy[tail] = cy - 1; tail++; } }
-          if (cy + 1 < h) { const ni = (cy + 1) * w + cx; if (!mask[ni] && isBg(ni)) { mask[ni] = 1; qx[tail] = cx; qy[tail] = cy + 1; tail++; } }
+        if (mode === "force") {
+          const r = Math.min(w,h)<=1024 ? 24 : 48, mg = Math.min(w,h)<=1024 ? 32 : 64;
+          const cx=w-mg-r, cy=h-mg-r, pad=Math.ceil(r+2);
+          return { kind:"gemini", box:clampBox(cx-pad, cy-pad, pad*2+1, pad*2+1, w, h), confidence:0.40, alpha:0.35, radius:r, center:[cx,cy], method:"reverse-alpha-blend-preset" };
         }
+        return null;
+      }
 
-        for (let i = 0; i < w * h; i++) if (mask[i]) d[i * 4 + 3] = 0;
+      function removeGeminiSparkle(canvas, det, residualCleanup) {
+        const w=canvas.width, h=canvas.height, ctx=canvas.getContext("2d", { willReadFrequently: true });
+        const cx=det.center[0], cy=det.center[1], r=det.radius, aEst=Math.max(0.10, Math.min(0.85, det.alpha));
+        const lim=Math.ceil(r+3);
+        const x0=Math.max(0, Math.floor(cx-lim)), y0=Math.max(0, Math.floor(cy-lim));
+        const x1=Math.min(w-1, Math.ceil(cx+lim)), y1=Math.min(h-1, Math.ceil(cy+lim));
+        const pw=x1-x0+1, ph=y1-y0+1;
+        const imgData = ctx.getImageData(x0, y0, pw, ph), d = imgData.data;
+        const masks = new Float32Array(pw*ph);
 
-        if (featherDist > 0.5) {
-          const band = new Uint8Array(w * h);
-          const ring1 = [];
-          for (let y = 0; y < h; y++) {
-            for (let x = 0; x < w; x++) {
-              const idx = y * w + x;
-              if (mask[idx]) continue;
-              let adj = false;
-              for (let dy = -1; dy <= 1 && !adj; dy++) {
-                const ny = y + dy; if (ny < 0 || ny >= h) continue;
-                for (let dx = -1; dx <= 1; dx++) {
-                  const nx = x + dx; if (nx < 0 || nx >= w) continue;
-                  if (mask[ny * w + nx]) { adj = true; break; }
+        for (let ly=0; ly<ph; ly++) {
+          const dy = (y0+ly) - cy;
+          for (let lx=0; lx<pw; lx++) {
+            const dx = (x0+lx) - cx, m = geminiStarMask(dx, dy, r, 0.70, 1.0);
+            masks[ly*pw+lx] = m;
+            const alpha = Math.min(0.88, aEst*m);
+            if (alpha > 0.008) {
+              const i=(ly*pw+lx)*4, inv=1-alpha;
+              d[i] = Math.max(0, Math.min(255, Math.round((d[i]-alpha*255)/inv)));
+              d[i+1] = Math.max(0, Math.min(255, Math.round((d[i+1]-alpha*255)/inv)));
+              d[i+2] = Math.max(0, Math.min(255, Math.round((d[i+2]-alpha*255)/inv)));
+            }
+          }
+        }
+        if (residualCleanup) {
+          const band = new Uint8Array(pw*ph), pts=[];
+          for (let ly=0; ly<ph; ly++) for (let lx=0; lx<pw; lx++) {
+            const m=masks[ly*pw+lx]; if (m>0.02 && m<0.96) { band[ly*pw+lx]=1; pts.push([lx,ly]); }
+          }
+          for (const [lx,ly] of pts) for (let dy=-1; dy<=1; dy++) { const ny=ly+dy; if(ny<0||ny>=ph) continue; for (let dx=-1; dx<=1; dx++) { const nx=lx+dx; if(nx<0||nx>=pw) continue; band[ny*pw+nx]=1; } }
+          const snap = new Uint8ClampedArray(d);
+          for (let ly=0; ly<ph; ly++) for (let lx=0; lx<pw; lx++) {
+            const idx=ly*pw+lx; if (!band[idx]) continue;
+            let ar=0, ag=0, ab=0, ws=0;
+            for (let dy=-4; dy<=4; dy++) {
+              const ny=ly+dy; if (ny<0||ny>=ph) continue;
+              for (let dx=-4; dx<=4; dx++) {
+                const nx=lx+dx; if (nx<0||nx>=pw) continue;
+                const ni=ny*pw+nx; if (band[ni]) continue;
+                const nm=masks[ni]; if (nm<=0.02 || nm>=0.96) {
+                  const wt=1/(dx*dx+dy*dy+1), si=ni*4;
+                  ar+=snap[si]*wt; ag+=snap[si+1]*wt; ab+=snap[si+2]*wt; ws+=wt;
                 }
               }
-              if (adj) { band[idx] = 1; ring1.push([x, y]); }
+            }
+            if (ws>0) {
+              const i=idx*4, tr=ar/ws, tg=ag/ws, tb=ab/ws;
+              const diff=Math.hypot(snap[i]-tr, snap[i+1]-tg, snap[i+2]-tb);
+              const bl = diff>10 ? 0.90 : (diff>5 ? 0.60 : 0.20);
+              d[i] = Math.round(snap[i]*(1-bl)+tr*bl);
+              d[i+1] = Math.round(snap[i+1]*(1-bl)+tg*bl);
+              d[i+2] = Math.round(snap[i+2]*(1-bl)+tb*bl);
             }
           }
-          for (const [x, y] of ring1) {
-            for (let dy = -1; dy <= 1; dy++) {
-              const ny = y + dy; if (ny < 0 || ny >= h) continue;
-              for (let dx = -1; dx <= 1; dx++) {
-                const nx = x + dx; if (nx < 0 || nx >= w) continue;
-                const ni = ny * w + nx;
-                if (!mask[ni]) band[ni] = 1;
+        }
+        ctx.putImageData(imgData, x0, y0);
+      }
+
+      function fitPlaneRgb(samples) {
+        const s1 = samples.length;
+        if (s1 < 6) {
+          let mr=0,mg=0,mb=0; for (const s of samples){ mr+=s[2]; mg+=s[3]; mb+=s[4]; }
+          return [[mr/Math.max(1,s1),0,0],[mg/Math.max(1,s1),0,0],[mb/Math.max(1,s1),0,0]];
+        }
+        let sx=0,sy=0,sxx=0,syy=0,sxy=0;
+        for (const s of samples){ sx+=s[0]; sy+=s[1]; sxx+=s[0]*s[0]; syy+=s[1]*s[1]; sxy+=s[0]*s[1]; }
+        const solve = (ch) => {
+          let b0=0,bx=0,by=0; for (const s of samples){ b0+=s[ch]; bx+=s[0]*s[ch]; by+=s[1]*s[ch]; }
+          const M=[[s1,sx,sy,b0],[sx,sxx,sxy,bx],[sy,sxy,syy,by]];
+          for (let col=0; col<3; col++) {
+            let piv=col; for (let r=col+1; r<3; r++) if (Math.abs(M[r][col])>Math.abs(M[piv][col])) piv=r;
+            if (Math.abs(M[piv][col])<1e-8) return [b0/s1,0,0];
+            const tmp=M[col]; M[col]=M[piv]; M[piv]=tmp;
+            const pv=M[col][col]; for (let j=col;j<4;j++) M[col][j]/=pv;
+            for (let r=0;r<3;r++) if (r!==col){ const f=M[r][col]; for (let j=col;j<4;j++) M[r][j]-=f*M[col][j]; }
+          }
+          return [M[0][3],M[1][3],M[2][3]];
+        };
+        return [solve(2), solve(3), solve(4)];
+      }
+
+      function detectNotebookBadge(canvas, mode, excludeBox) {
+        if (mode === "off") return null;
+        const w=canvas.width, h=canvas.height; if (w<240 || h<140) return null;
+        const rw=Math.min(w, Math.max(180, Math.floor(w*0.24))), rh=Math.min(h, Math.max(48, Math.floor(h*0.11)));
+        const rx0=w-rw, ry0=h-rh, d=canvas.getContext("2d",{willReadFrequently:true}).getImageData(rx0,ry0,rw,rh).data;
+        const topH=Math.min(6, Math.max(3, Math.floor(rh/10))), leftW=Math.min(8, Math.max(3, Math.floor(rw/28)));
+        const samples=[];
+        for (let y=0; y<topH; y++) for (let x=0; x<rw; x+=2) { const i=(y*rw+x)*4; samples.push([x,y,d[i],d[i+1],d[i+2]]); }
+        for (let y=topH; y<rh; y+=2) for (let x=0; x<leftW; x++) { const i=(y*rw+x)*4; samples.push([x,y,d[i],d[i+1],d[i+2]]); }
+        const [pr,pg,pb] = fitPlaneRgb(samples);
+        const resids = samples.map(([x,y,r,g,b])=>Math.hypot(r-(pr[0]+pr[1]*x+pr[2]*y), g-(pg[0]+pg[1]*x+pg[2]*y), b-(pb[0]+pb[1]*x+pb[2]*y)));
+        const bgStd = stdDev(resids), thresh = Math.max(16, 2.8*bgStd);
+        const ix0=Math.max(leftW, Math.floor(rw*0.08)), iy0=Math.max(topH, Math.floor(rh*0.16)), ix1=Math.max(ix0+1, rw-2), iy1=Math.max(iy0+1, rh-2);
+        const fg=new Uint8Array(rw*rh), rowC=new Int32Array(rh), colC=new Int32Array(rw); let cnt=0;
+        for (let y=iy0; y<iy1; y++) for (let x=ix0; x<ix1; x++) {
+          const i=(y*rw+x)*4, br=pr[0]+pr[1]*x+pr[2]*y, bg=pg[0]+pg[1]*x+pg[2]*y, bb=pb[0]+pb[1]*x+pb[2]*y;
+          if (Math.hypot(d[i]-br, d[i+1]-bg, d[i+2]-bb) > thresh) { fg[y*rw+x]=1; rowC[y]++; colC[x]++; cnt++; }
+        }
+        if (cnt >= 30) {
+          let bx0=-1,bx1=-1,by0=-1,by1=-1;
+          for (let x=ix0; x<ix1; x++) if (colC[x]>=2){ if(bx0<0)bx0=x; bx1=x; }
+          for (let y=iy0; y<iy1; y++) if (rowC[y]>=2){ if(by0<0)by0=y; by1=y; }
+          if (bx0>=0 && by0>=0) {
+            const bw=bx1-bx0+1, bh=by1-by0+1, aspect=bw/Math.max(1,bh);
+            const rM=(rw-1)-bx1, bM=(rh-1)-by1;
+            const minBw=Math.max(52, Math.floor(w*0.045)), maxBw=Math.floor(w*0.22);
+            const minBh=Math.max(11, Math.floor(h*0.012)), maxBh=Math.max(24, Math.floor(h*0.065));
+            let tTot=0,tFg=0,lTot=0,lFg=0;
+            for (let y=Math.max(0,by0-5); y<by0; y++) for (let x=bx0; x<=bx1; x++) {
+              const i=(y*rw+x)*4; tTot++; if (Math.hypot(d[i]-(pr[0]+pr[1]*x+pr[2]*y), d[i+1]-(pg[0]+pg[1]*x+pg[2]*y), d[i+2]-(pb[0]+pb[1]*x+pb[2]*y))>thresh) tFg++;
+            }
+            for (let y=by0; y<=by1; y++) for (let x=Math.max(0,bx0-5); x<bx0; x++) {
+              const i=(y*rw+x)*4; lTot++; if (Math.hypot(d[i]-(pr[0]+pr[1]*x+pr[2]*y), d[i+1]-(pg[0]+pg[1]*x+pg[2]*y), d[i+2]-(pb[0]+pb[1]*x+pb[2]*y))>thresh) lFg++;
+            }
+            const isoTop=tFg/Math.max(1,tTot), isoLeft=lFg/Math.max(1,lTot);
+            let maxTrans=0;
+            for (let y=by0+Math.floor(bh*0.22); y<=Math.min(by1, by0+Math.floor(bh*0.78)); y++) {
+              let tr=0, prev=fg[y*rw+bx0];
+              for (let x=bx0+1; x<=bx1; x++) { const cur=fg[y*rw+x]; if(cur!==prev){ tr++; prev=cur; } }
+              if (tr>maxTrans) maxTrans=tr;
+            }
+            const sizeOk=bw>=minBw && bw<=maxBw && bh>=minBh && bh<=maxBh;
+            const aspOk=aspect>=2.2 && aspect<=24.0;
+            const marOk=rM<=Math.max(40,Math.floor(w*0.045)) && bM<=Math.max(36,Math.floor(h*0.045));
+            const cleanM=bgStd<28, iso=isoTop<0.15 && isoLeft<0.15, strOk=maxTrans>=6;
+            let score=0;
+            if(sizeOk) score+=0.28; else if(bw>=0.7*minBw && bw<=1.2*maxBw && bh>=0.7*minBh && bh<=1.2*maxBh) score+=0.10;
+            if(aspOk) score+=0.20; if(marOk) score+=0.14;
+            if(cleanM) score+=0.16; else if(bgStd<38) score+=0.06;
+            if(iso) score+=0.12; if(strOk) score+=0.10; else if(maxTrans>=4) score+=0.04;
+            const gBox=clampBox(rx0+bx0-4, ry0+by0-4, bw+8, bh+8, w, h);
+            const ov=excludeBox && boxesOverlap(gBox, excludeBox, 0.20);
+            if (!ov && ((score>=0.65 && sizeOk && aspOk && cleanM && iso && strOk) || (mode==="force" && score>=0.35))) {
+              return { kind:"notebook", box:gBox, confidence:Math.min(1,score), method:"gradient-inpaint" };
+            }
+          }
+        }
+        if (mode === "force") {
+          const fw=Math.max(110, Math.min(260, Math.round(w*0.135))), fh=Math.max(26, Math.min(56, Math.round(h*0.042)));
+          const gBox=clampBox(w-fw-Math.max(8,Math.floor(w*0.01)), h-fh-Math.max(6,Math.floor(h*0.01)), fw, fh, w, h);
+          if (!excludeBox || !boxesOverlap(gBox, excludeBox, 0.20)) return { kind:"notebook", box:gBox, confidence:0.35, method:"gradient-inpaint-preset" };
+        }
+        return null;
+      }
+
+      function inpaintBox(canvas, box) {
+        const w=canvas.width, h=canvas.height, [x0,y0,bw,bh]=clampBox(box[0],box[1],box[2],box[3],w,h);
+        const x1=x0+bw-1, y1=y0+bh-1;
+        const ctx=canvas.getContext("2d", { willReadFrequently: true });
+        const px0=Math.max(0, x0-4), py0=Math.max(0, y0-4), px1=Math.min(w-1, x1+4), py1=Math.min(h-1, y1+4);
+        const pw=px1-px0+1, ph=py1-py0+1;
+        const imgData=ctx.getImageData(px0, py0, pw, ph), d=imgData.data;
+
+        const ringLums=[];
+        for (let gy=py0; gy<=py1; gy++) for (let gx=px0; gx<=px1; gx++) {
+          if (gx>=x0 && gx<=x1 && gy>=y0 && gy<=y1) continue;
+          const i=((gy-py0)*pw+(gx-px0))*4;
+          ringLums.push(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2]);
+        }
+        const smooth = stdDev(ringLums) < 22;
+        const hasT=y0>=2, hasB=y1<=h-3, hasL=x0>=2, hasR=x1<=w-3;
+        const medCol=(xs,ys)=>{ const rs=[],gs=[],bs=[]; for(const gy of ys) for(const gx of xs){ if(gx>=px0&&gx<=px1&&gy>=py0&&gy<=py1){ const i=((gy-py0)*pw+(gx-px0))*4; rs.push(d[i]); gs.push(d[i+1]); bs.push(d[i+2]); } } return rs.length?[median(rs),median(gs),median(bs)]:[128,128,128]; };
+        const topC=hasT?Array.from({length:bw},(_,lx)=>medCol([x0+lx],[y0-3,y0-2,y0-1])):[];
+        const botC=hasB?Array.from({length:bw},(_,lx)=>medCol([x0+lx],[y1+1,y1+2,y1+3])):[];
+        const leftR=hasL?Array.from({length:bh},(_,ly)=>medCol([x0-3,x0-2,x0-1],[y0+ly])):[];
+        const rightR=hasR?Array.from({length:bh},(_,ly)=>medCol([x1+1,x1+2,x1+3],[y0+ly])):[];
+
+        // Seed gradient interpolation into Float32 buffers
+        const br=new Float32Array(pw*ph), bg=new Float32Array(pw*ph), bb=new Float32Array(pw*ph);
+        for (let k=0, i=0; k<pw*ph; k++, i+=4) { br[k]=d[i]; bg[k]=d[i+1]; bb[k]=d[i+2]; }
+        for (let ly=0; ly<bh; ly++) {
+          const v=(ly+0.5)/bh, gy=y0+ly;
+          for (let lx=0; lx<bw; lx++) {
+            const u=(lx+0.5)/bw, gx=x0+lx;
+            let ar=0,ag=0,ab=0,ws=0;
+            if(hasT){const wt=1/(v+0.04);ar+=topC[lx][0]*wt;ag+=topC[lx][1]*wt;ab+=topC[lx][2]*wt;ws+=wt;}
+            if(hasB){const wt=1/((1-v)+0.04);ar+=botC[lx][0]*wt;ag+=botC[lx][1]*wt;ab+=botC[lx][2]*wt;ws+=wt;}
+            if(hasL){const wt=1/(u+0.04);ar+=leftR[ly][0]*wt;ag+=leftR[ly][1]*wt;ab+=leftR[ly][2]*wt;ws+=wt;}
+            if(hasR){const wt=1/((1-u)+0.04);ar+=rightR[ly][0]*wt;ag+=rightR[ly][1]*wt;ab+=rightR[ly][2]*wt;ws+=wt;}
+            const k=(gy-py0)*pw+(gx-px0);
+            if(ws>0){ br[k]=ar/ws; bg[k]=ag/ws; bb[k]=ab/ws; }
+          }
+        }
+        if (!smooth) {
+          for (let it=0; it<50; it++) {
+            for (let ly=0; ly<bh; ly++) {
+              const py=y0+ly-py0;
+              for (let lx=0; lx<bw; lx++) {
+                const px=x0+lx-px0, k=py*pw+px;
+                let sr=0,sg=0,sb=0,c=0;
+                if(px>0){sr+=br[k-1];sg+=bg[k-1];sb+=bb[k-1];c++;}
+                if(px+1<pw){sr+=br[k+1];sg+=bg[k+1];sb+=bb[k+1];c++;}
+                if(py>0){sr+=br[k-pw];sg+=bg[k-pw];sb+=bb[k-pw];c++;}
+                if(py+1<ph){sr+=br[k+pw];sg+=bg[k+pw];sb+=bb[k+pw];c++;}
+                if(c){ br[k]=sr/c; bg[k]=sg/c; bb[k]=sb/c; }
               }
             }
           }
-          for (let idx = 0; idx < w * h; idx++) {
-            if (!band[idx]) continue;
-            const i = idx * 4;
-            if (d[i + 3] === 0) continue;
-            const dist = Math.hypot(d[i] - tr, d[i + 1] - tg, d[i + 2] - tb);
-            if (dist < tolDist + featherDist) {
-              const factor = Math.max(0, Math.min(1, (dist - tolDist) / featherDist));
-              d[i + 3] = Math.round(d[i + 3] * factor);
-            }
-          }
         }
-        ctx.putImageData(imgData, 0, 0);
-        return canvas;
+        for (let ly=0; ly<bh; ly++) for (let lx=0; lx<bw; lx++) {
+          const k=(y0+ly-py0)*pw+(x0+lx-px0), i=k*4;
+          const ed=Math.min(lx,ly,bw-1-lx,bh-1-ly);
+          const a = ed===0 ? 0.60 : (ed===1 ? 0.85 : 1.0);
+          d[i]=Math.round(d[i]*(1-a)+br[k]*a);
+          d[i+1]=Math.round(d[i+1]*(1-a)+bg[k]*a);
+          d[i+2]=Math.round(d[i+2]*(1-a)+bb[k]*a);
+        }
+        ctx.putImageData(imgData, px0, py0);
+        return smooth ? "gradient-interp" : "harmonic-inpaint";
       }
 
+      function getCleanedCanvas(item, cfg) {
+        const manual = item.manualBoxes || [];
+        const key = `${item.id}|${cfg.autoClean}|${cfg.cleanGemini}|${cfg.cleanNotebook}|${cfg.cleanResidual}|${JSON.stringify(manual)}`;
+        if (state.cleanCache.has(key)) return state.cleanCache.get(key);
+
+        const c = document.createElement("canvas");
+        c.width = item.w; c.height = item.h;
+        c.getContext("2d").drawImage(item.img, 0, 0, item.w, item.h);
+        const detections = [];
+        let gemBox = null;
+
+        if (cfg.autoClean !== "off") {
+          if (cfg.cleanGemini) {
+            const gd = detectGeminiSparkle(c, cfg.autoClean);
+            if (gd) { removeGeminiSparkle(c, gd, cfg.cleanResidual); gemBox = gd.box; detections.push(gd); }
+          }
+          if (cfg.cleanNotebook) {
+            const nd = detectNotebookBadge(c, cfg.autoClean, gemBox);
+            if (nd) { nd.method = inpaintBox(c, nd.box); detections.push(nd); }
+          }
+        }
+        for (const mb of manual) {
+          const box = clampBox(mb.x, mb.y, mb.w, mb.h, item.w, item.h);
+          const method = inpaintBox(c, box);
+          detections.push({ kind: "manual", box, confidence: 1.0, method });
+        }
+        const result = { canvas: c, detections };
+        if (state.cleanCache.size > 10) state.cleanCache.clear();
+        state.cleanCache.set(key, result);
+        return result;
+      }
+
+      // ------------------------------------------------------------------
+      // Custom Image-to-Watermark Processor (v1.1.0 + stencil mono fix)
+      // ------------------------------------------------------------------
+      function sampleCornerBg(data, w, h) {
+        const rs=[], gs=[], bs=[];
+        [[0,0],[Math.max(0,w-3),0],[0,Math.max(0,h-3)],[Math.max(0,w-3),Math.max(0,h-3)]].forEach(([cx,cy])=>{
+          for(let y=cy;y<Math.min(h,cy+3);y++) for(let x=cx;x<Math.min(w,cx+3);x++){ const i=(y*w+x)*4; if(data[i+3]>=20){rs.push(data[i]);gs.push(data[i+1]);bs.push(data[i+2]);} }
+        });
+        if(!rs.length) return [255,255,255];
+        return [median(rs), median(gs), median(bs)];
+      }
+      function removeBgFloodFill(canvas, bgMode, tol, feather) {
+        const w=canvas.width, h=canvas.height, ctx=canvas.getContext("2d",{willReadFrequently:true});
+        const imgData=ctx.getImageData(0,0,w,h), d=imgData.data;
+        const perim=[];
+        for(let x=0;x<w;x++){perim.push([x,0]); if(h>1)perim.push([x,h-1]);}
+        for(let y=1;y<h-1;y++){perim.push([0,y]); if(w>1)perim.push([w-1,y]);}
+        if(bgMode==="auto"&&perim.length){ let t=0; for(const [x,y] of perim) if(d[(y*w+x)*4+3]<20) t++; if(t/perim.length>0.25) return canvas; }
+        let tr=255,tg=255,tb=255; if(bgMode==="black"){tr=0;tg=0;tb=0;} else if(bgMode==="auto") [tr,tg,tb]=sampleCornerBg(d,w,h);
+        const tolD=Math.max(0,Math.min(100,tol))*2.55, fD=Math.max(0,Math.min(30,feather))*2.55, tolSq=tolD*tolD;
+        const mask=new Uint8Array(w*h), qx=new Int32Array(w*h), qy=new Int32Array(w*h); let hd=0,tl=0;
+        const isBg=(idx)=>{const i=idx*4; if(d[i+3]<16) return true; const dr=d[i]-tr,dg=d[i+1]-tg,db=d[i+2]-tb; return dr*dr+dg*dg+db*db<=tolSq;};
+        for(const [x,y] of perim){ const idx=y*w+x; if(!mask[idx]&&isBg(idx)){mask[idx]=1;qx[tl]=x;qy[tl]=y;tl++;} }
+        while(hd<tl){
+          const cx=qx[hd],cy=qy[hd];hd++;
+          if(cx>0){const ni=cy*w+cx-1;if(!mask[ni]&&isBg(ni)){mask[ni]=1;qx[tl]=cx-1;qy[tl]=cy;tl++;}}
+          if(cx+1<w){const ni=cy*w+cx+1;if(!mask[ni]&&isBg(ni)){mask[ni]=1;qx[tl]=cx+1;qy[tl]=cy;tl++;}}
+          if(cy>0){const ni=(cy-1)*w+cx;if(!mask[ni]&&isBg(ni)){mask[ni]=1;qx[tl]=cx;qy[tl]=cy-1;tl++;}}
+          if(cy+1<h){const ni=(cy+1)*w+cx;if(!mask[ni]&&isBg(ni)){mask[ni]=1;qx[tl]=cx;qy[tl]=cy+1;tl++;}}
+        }
+        for(let i=0;i<w*h;i++) if(mask[i]) d[i*4+3]=0;
+        if(fD>0.5){
+          const band=new Uint8Array(w*h), r1=[];
+          for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+            const idx=y*w+x; if(mask[idx]) continue; let adj=false;
+            for(let dy=-1;dy<=1&&!adj;dy++){const ny=y+dy;if(ny<0||ny>=h)continue;for(let dx=-1;dx<=1;dx++){const nx=x+dx;if(nx<0||nx>=w)continue;if(mask[ny*w+nx]){adj=true;break;}}}
+            if(adj){band[idx]=1;r1.push([x,y]);}
+          }
+          for(const [x,y] of r1) for(let dy=-1;dy<=1;dy++){const ny=y+dy;if(ny<0||ny>=h)continue;for(let dx=-1;dx<=1;dx++){const nx=x+dx;if(nx<0||nx>=w)continue;if(!mask[ny*w+nx])band[ny*w+nx]=1;}}
+          for(let idx=0;idx<w*h;idx++) if(band[idx]){const i=idx*4;if(!d[i+3])continue;const dist=Math.hypot(d[i]-tr,d[i+1]-tg,d[i+2]-tb);if(dist<tolD+fD)d[i+3]=Math.round(d[i+3]*Math.max(0,Math.min(1,(dist-tolD)/fD)));}
+        }
+        ctx.putImageData(imgData,0,0); return canvas;
+      }
       function trimTransparent(canvas, thresh) {
-        const w = canvas.width, h = canvas.height;
-        const d = canvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h).data;
-        let minX = w, minY = h, maxX = -1, maxY = -1;
-        for (let y = 0; y < h; y++) {
-          for (let x = 0; x < w; x++) {
-            if (d[(y * w + x) * 4 + 3] > thresh) {
-              if (x < minX) minX = x; if (x > maxX) maxX = x;
-              if (y < minY) minY = y; if (y > maxY) maxY = y;
-            }
-          }
-        }
-        if (maxX < minX || maxY < minY) return canvas;
-        const cw = maxX - minX + 1, ch = maxY - minY + 1;
-        const out = document.createElement("canvas");
-        out.width = cw; out.height = ch;
-        out.getContext("2d").drawImage(canvas, minX, minY, cw, ch, 0, 0, cw, ch);
-        return out;
+        const w=canvas.width, h=canvas.height, d=canvas.getContext("2d",{willReadFrequently:true}).getImageData(0,0,w,h).data;
+        let minX=w,minY=h,maxX=-1,maxY=-1;
+        for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(d[(y*w+x)*4+3]>thresh){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;}
+        if(maxX<minX||maxY<minY) return canvas;
+        const cw=maxX-minX+1,ch=maxY-minY+1,out=document.createElement("canvas");out.width=cw;out.height=ch;
+        out.getContext("2d").drawImage(canvas,minX,minY,cw,ch,0,0,cw,ch);return out;
       }
-
       function applyShapeMask(canvas, shape, theme) {
-        if (shape !== "circle" && shape !== "rounded") return canvas;
-        const side = Math.min(canvas.width, canvas.height);
-        const sx = Math.floor((canvas.width - side) / 2);
-        const sy = Math.floor((canvas.height - side) / 2);
-        const out = document.createElement("canvas");
-        out.width = side; out.height = side;
-        const ctx = out.getContext("2d");
+        const side=Math.min(canvas.width,canvas.height),sx=Math.floor((canvas.width-side)/2),sy=Math.floor((canvas.height-side)/2);
+        const out=document.createElement("canvas");out.width=side;out.height=side;const ctx=out.getContext("2d");
         ctx.save();
-        if (shape === "circle") {
-          ctx.beginPath();
-          ctx.arc(side / 2, side / 2, side / 2 - 1, 0, Math.PI * 2);
-          ctx.closePath();
-        } else {
-          roundRectPath(ctx, 1, 1, side - 2, side - 2, side * 0.22);
-        }
-        ctx.clip();
-        ctx.drawImage(canvas, sx, sy, side, side, 0, 0, side, side);
-        ctx.restore();
-
-        // Subtle ring outline
-        const lw = Math.max(1.5, side / 96);
-        ctx.strokeStyle = PALETTES[theme].ring;
-        ctx.lineWidth = lw;
-        if (shape === "circle") {
-          ctx.beginPath();
-          ctx.arc(side / 2, side / 2, side / 2 - lw / 2 - 1, 0, Math.PI * 2);
-          ctx.stroke();
-        } else {
-          roundRectPath(ctx, lw / 2 + 1, lw / 2 + 1, side - lw - 2, side - lw - 2, Math.max(2, side * 0.22 - lw));
-          ctx.stroke();
-        }
+        if(shape==="circle"){ctx.beginPath();ctx.arc(side/2,side/2,side/2-1,0,Math.PI*2);ctx.closePath();}
+        else roundRectPath(ctx,1,1,side-2,side-2,side*0.22);
+        ctx.clip();ctx.drawImage(canvas,sx,sy,side,side,0,0,side,side);ctx.restore();
+        const lw=Math.max(1.5,side/96);ctx.strokeStyle=PALETTES[theme].ring;ctx.lineWidth=lw;
+        if(shape==="circle"){ctx.beginPath();ctx.arc(side/2,side/2,side/2-lw/2-1,0,Math.PI*2);ctx.stroke();}
+        else{roundRectPath(ctx,lw/2+1,lw/2+1,side-lw-2,side-lw-2,Math.max(2,side*0.22-lw));ctx.stroke();}
         return out;
       }
-
       function applyMonoStamp(canvas, theme) {
-        const w = canvas.width, h = canvas.height;
-        const ctx = canvas.getContext("2d", { willReadFrequently: true });
-        const imgData = ctx.getImageData(0, 0, w, h);
-        const d = imgData.data;
-        const fg = PALETTES[theme].fg;
-
-        let minA = 255;
-        const lums = [];
-        const step = Math.max(1, Math.floor((w * h) / 4000));
-        let seen = 0;
-        for (let i = 0; i < d.length; i += 4) {
-          const a = d[i + 3];
-          if (a < minA) minA = a;
-          if (a >= 40) {
-            if (seen % step === 0) lums.push(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
-            seen++;
-          }
-        }
-
-        if (minA > 240) {
-          const [cr, cg, cb] = sampleCornerBg(d, w, h);
-          const cornerLum = 0.299 * cr + 0.587 * cg + 0.114 * cb;
-          for (let i = 0; i < d.length; i += 4) {
-            const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-            d[i] = fg[0]; d[i + 1] = fg[1]; d[i + 2] = fg[2];
-            d[i + 3] = Math.min(255, Math.round(Math.abs(lum - cornerLum) * 1.45));
-          }
-        } else if (lums.length >= 16) {
-          lums.sort((a, b) => a - b);
-          const n = lums.length;
-          const p05 = lums[Math.max(0, Math.floor(n * 0.05))];
-          const med = lums[n >> 1];
-          const p95 = lums[Math.min(n - 1, Math.floor(n * 0.95))];
-          if ((p95 - p05) > 70) {
-            const ref = med >= 128 ? med : p95;
-            const denom = Math.max(32, med >= 128 ? (med - p05) : (p95 - med));
-            for (let i = 0; i < d.length; i += 4) {
-              const a = d[i + 3];
-              const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-              const s = Math.max(0, Math.min(1, (ref - lum) / denom));
-              d[i] = fg[0]; d[i + 1] = fg[1]; d[i + 2] = fg[2];
-              d[i + 3] = Math.round(a * s);
-            }
-          } else {
-            for (let i = 0; i < d.length; i += 4) {
-              d[i] = fg[0]; d[i + 1] = fg[1]; d[i + 2] = fg[2];
-            }
-          }
-        } else {
-          for (let i = 0; i < d.length; i += 4) {
-            d[i] = fg[0]; d[i + 1] = fg[1]; d[i + 2] = fg[2];
-          }
-        }
-        ctx.putImageData(imgData, 0, 0);
-        return canvas;
+        const w=canvas.width,h=canvas.height,ctx=canvas.getContext("2d",{willReadFrequently:true});
+        const imgData=ctx.getImageData(0,0,w,h),d=imgData.data,fg=PALETTES[theme].fg;
+        let minA=255,seen=0;const lums=[],step=Math.max(1,Math.floor((w*h)/4000));
+        for(let i=0;i<d.length;i+=4){const a=d[i+3];if(a<minA)minA=a;if(a>=40){if(seen%step===0)lums.push(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2]);seen++;}}
+        if(minA>240){
+          const [cr,cg,cb]=sampleCornerBg(d,w,h),cLum=0.299*cr+0.587*cg+0.114*cb;
+          for(let i=0;i<d.length;i+=4){const lum=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];d[i]=fg[0];d[i+1]=fg[1];d[i+2]=fg[2];d[i+3]=Math.min(255,Math.round(Math.abs(lum-cLum)*1.45));}
+        } else if(lums.length>=16){
+          lums.sort((a,b)=>a-b);const n=lums.length,p05=lums[Math.max(0,Math.floor(n*0.05))],med=lums[n>>1],p95=lums[Math.min(n-1,Math.floor(n*0.95))];
+          if((p95-p05)>70){
+            const ref=med>=128?med:p95,denom=Math.max(32,med>=128?(med-p05):(p95-med));
+            for(let i=0;i<d.length;i+=4){const a=d[i+3],lum=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];d[i]=fg[0];d[i+1]=fg[1];d[i+2]=fg[2];d[i+3]=Math.round(a*Math.max(0,Math.min(1,(ref-lum)/denom)));}
+          } else {for(let i=0;i<d.length;i+=4){d[i]=fg[0];d[i+1]=fg[1];d[i+2]=fg[2];}}
+        } else {for(let i=0;i<d.length;i+=4){d[i]=fg[0];d[i+1]=fg[1];d[i+2]=fg[2];}}
+        ctx.putImageData(imgData,0,0);return canvas;
       }
-
       function getProcessedWatermark(theme) {
-        if (state.cfg.wmSource !== "custom" || !state.activeWm || !state.activeWm.img) return null;
-        const c = state.cfg;
-        const key = `${state.activeWm.id}|${theme}|${c.wmRemoveBg}|${c.wmBgMode}|${c.wmBgTol}|${c.wmBgFeather}|${c.wmTrim}|${c.wmMono}|${c.wmShape}`;
-        if (state.wmProcCache.has(key)) return state.wmProcCache.get(key);
-
-        const img = state.activeWm.img;
-        const iw = img.naturalWidth || img.width;
-        const ih = img.naturalHeight || img.height;
-        const maxDim = 512;
-        const ratio = Math.min(1, maxDim / Math.max(iw, ih));
-        let work = document.createElement("canvas");
-        work.width = Math.max(1, Math.round(iw * ratio));
-        work.height = Math.max(1, Math.round(ih * ratio));
-        work.getContext("2d").drawImage(img, 0, 0, work.width, work.height);
-
-        if (c.wmRemoveBg) work = removeBgFloodFill(work, c.wmBgMode, c.wmBgTol, c.wmBgFeather);
-        if (c.wmTrim) work = trimTransparent(work, 12);
-        if (c.wmShape === "circle" || c.wmShape === "rounded") work = applyShapeMask(work, c.wmShape, theme);
-        if (c.wmMono) work = applyMonoStamp(work, theme);
-
-        if (state.wmProcCache.size > 16) state.wmProcCache.clear();
-        state.wmProcCache.set(key, work);
-        return work;
+        if(state.cfg.wmSource!=="custom"||!state.activeWm||!state.activeWm.img) return null;
+        const c=state.cfg,key=`${state.activeWm.id}|${theme}|${c.wmRemoveBg}|${c.wmBgMode}|${c.wmBgTol}|${c.wmBgFeather}|${c.wmTrim}|${c.wmMono}|${c.wmShape}`;
+        if(state.wmProcCache.has(key)) return state.wmProcCache.get(key);
+        const im=state.activeWm.img,iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,r=Math.min(1,512/Math.max(iw,ih));
+        let work=document.createElement("canvas");work.width=Math.max(1,Math.round(iw*r));work.height=Math.max(1,Math.round(ih*r));
+        work.getContext("2d").drawImage(im,0,0,work.width,work.height);
+        if(c.wmRemoveBg) work=removeBgFloodFill(work,c.wmBgMode,c.wmBgTol,c.wmBgFeather);
+        if(c.wmTrim) work=trimTransparent(work,12);
+        if(c.wmShape==="circle"||c.wmShape==="rounded") work=applyShapeMask(work,c.wmShape,theme);
+        if(c.wmMono) work=applyMonoStamp(work,theme);
+        if(state.wmProcCache.size>16) state.wmProcCache.clear();
+        state.wmProcCache.set(key,work);return work;
       }
-
-      function renderWmMiniPreview() {
-        const c = $("wmPreviewCanvas");
-        const hint = $("wmEmptyHint");
-        const theme = state.cfg.theme === "light" ? "light" : "dark";
-        const proc = getProcessedWatermark(theme);
-        if (!proc) {
-          c.classList.add("hidden");
-          hint.classList.remove("hidden");
-          return;
-        }
-        c.width = proc.width; c.height = proc.height;
-        c.getContext("2d").drawImage(proc, 0, 0);
-        c.classList.remove("hidden");
-        hint.classList.add("hidden");
+      function fitSize(sw,sh,mw,mh){const r=Math.min(mw/Math.max(1,sw),mh/Math.max(1,sh));return[Math.max(1,sw*r),Math.max(1,sh*r)];}
+      function measureLuminance(sc,x,y,w,h){
+        const sx=Math.max(0,Math.min(sc.width-1,Math.floor(x))),sy=Math.max(0,Math.min(sc.height-1,Math.floor(y)));
+        const sw=Math.max(1,Math.min(sc.width-sx,Math.floor(w))),sh=Math.max(1,Math.min(sc.height-sy,Math.floor(h)));
+        const d=sc.getContext("2d",{willReadFrequently:true}).getImageData(sx,sy,sw,sh).data,step=Math.max(4,Math.floor(d.length/4/2000)*4);
+        let sum=0,n=0;for(let i=0;i<d.length;i+=step){sum+=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];n++;}return n?sum/n:0;
       }
-
-      function fitSize(sw, sh, maxW, maxH) {
-        if (sw <= 0 || sh <= 0) return [1, 1];
-        const r = Math.min(maxW / sw, maxH / sh);
-        return [Math.max(1, sw * r), Math.max(1, sh * r)];
+      function resolveLabels(){
+        const c=state.cfg;if(!c.showLabel)return{title:"",subtitle:""};
+        if(c.wmSource==="custom"&&state.activeWm)return{title:(c.brandText||"").trim(),subtitle:(c.subtitle||"").trim()};
+        return{title:(c.brandText||"").trim()||BRAND,subtitle:(c.subtitle||"").trim()};
       }
-
-      // ------------------------------------------------------------------
-      // Main Preview & Export Rendering
-      // ------------------------------------------------------------------
-      function measureLuminance(srcCanvas, x, y, w, h) {
-        const sx = Math.max(0, Math.min(srcCanvas.width - 1, Math.floor(x)));
-        const sy = Math.max(0, Math.min(srcCanvas.height - 1, Math.floor(y)));
-        const sw = Math.max(1, Math.min(srcCanvas.width - sx, Math.floor(w)));
-        const sh = Math.max(1, Math.min(srcCanvas.height - sy, Math.floor(h)));
-        const data = srcCanvas.getContext("2d", { willReadFrequently: true }).getImageData(sx, sy, sw, sh).data;
-        const step = Math.max(4, Math.floor(data.length / 4 / 2000) * 4);
-        let sum = 0, count = 0;
-        for (let i = 0; i < data.length; i += step) {
-          sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-          count++;
+      function buildMetrics(ctx,style,u,title,subtitle,wm){
+        const ht=Boolean(title),hs=Boolean(subtitle),ff="'Be Vietnam Pro','Inter','Segoe UI',system-ui,sans-serif";
+        if(wm&&!ht&&!hs){
+          let emW,emH,px,py;
+          if(style==="lockup"){[emW,emH]=fitSize(wm.width,wm.height,96*u,96*u);px=14*u;py=14*u;}
+          else if(style==="pill"){[emW,emH]=fitSize(wm.width,wm.height,136*u,44*u);px=14*u;py=9*u;}
+          else{[emW,emH]=fitSize(wm.width,wm.height,148*u,62*u);px=4*u;py=4*u;}
+          return{isImgOnly:true,w:emW+px*2,h:emH+py*2,emW,emH};
         }
-        return count > 0 ? sum / count : 0;
+        if(style==="lockup"){
+          const et=46*u,[emW,emH]=wm?fitSize(wm.width,wm.height,et*2.2,et):[et,et];
+          const fb=`700 ${16*u}px ${ff}`,fs=`400 ${8.5*u}px ${ff}`;
+          ctx.font=fb;const bw=ht?ctx.measureText(title).width:0,bh=ht?16*u:0;
+          ctx.font=fs;const sw=hs?ctx.measureText(subtitle).width:0,sh=hs?9*u:0;
+          const px=18*u,py=12*u,ge=(ht||hs)?6*u:0,gs=(ht&&hs)?4*u:0;
+          return{isImgOnly:false,w:Math.max(emW,bw,sw)+px*2,h:py*2+emH+ge+bh+gs+sh,emW,emH,fb,fs,bh,py,ge,gs,ht,hs};
+        }
+        const et=(ht&&hs?32:28)*u,[emW,emH]=wm?fitSize(wm.width,wm.height,et*2.4,et):[et,et];
+        const fb=`700 ${(ht&&hs?15.5:16)*u}px ${ff}`,fs=`400 ${(ht&&hs?8.8:10)*u}px ${ff}`;
+        ctx.font=fb;const bw=ht?ctx.measureText(title).width:0,bh=ht?(hs?15.5:16)*u:0;
+        ctx.font=fs;const sw=hs?ctx.measureText(subtitle).width:0,sh=hs?(ht?9.5:10.5)*u:0;
+        const tg=(ht&&hs)?3*u:0,th=bh+tg+sh,pl=(style==="pill"?10:6)*u,pr=(style==="pill"?16:8)*u,py=(style==="pill"?8:6)*u,gap=(style==="pill"?8:7)*u;
+        return{isImgOnly:false,w:pl+emW+gap+Math.max(bw,sw)+pr,h:Math.max(emH,th)+py*2,emW,emH,fb,fs,bh,tg,th,pl,gap,ht,hs};
       }
-
-      function resolveLabels() {
-        const c = state.cfg;
-        if (!c.showLabel) return { title: "", subtitle: "" };
-        if (c.wmSource === "custom" && state.activeWm) {
-          return { title: (c.brandText || "").trim(), subtitle: (c.subtitle || "").trim() };
-        }
-        return {
-          title: (c.brandText || "").trim() || BRAND,
-          subtitle: (c.subtitle || "").trim(),
-        };
+      function computePos(iw,ih,lw,lh,pos,mg){
+        if(pos==="bottom-right")return[Math.max(0,iw-lw-mg),Math.max(0,ih-lh-mg)];
+        if(pos==="top-left")return[mg,mg];
+        if(pos==="top-right")return[Math.max(0,iw-lw-mg),mg];
+        if(pos==="bottom-center")return[Math.max(0,(iw-lw)/2),Math.max(0,ih-lh-mg)];
+        if(pos==="center")return[Math.max(0,(iw-lw)/2),Math.max(0,(ih-lh)/2)];
+        return[mg,Math.max(0,ih-lh-mg)];
       }
-
-      function buildBadgeMetrics(ctx, badgeStyle, u, title, subtitle, customWm) {
-        const hasTitle = Boolean(title);
-        const hasSub = Boolean(subtitle);
-        const isImgOnly = Boolean(customWm) && !hasTitle && !hasSub;
-        const fontFamily = "'Be Vietnam Pro', 'Inter', 'Segoe UI', system-ui, sans-serif";
-
-        if (isImgOnly) {
-          let emW, emH, padX, padY;
-          if (badgeStyle === "lockup") {
-            [emW, emH] = fitSize(customWm.width, customWm.height, 96 * u, 96 * u);
-            padX = 14 * u; padY = 14 * u;
-          } else if (badgeStyle === "pill") {
-            [emW, emH] = fitSize(customWm.width, customWm.height, 136 * u, 44 * u);
-            padX = 14 * u; padY = 9 * u;
-          } else {
-            [emW, emH] = fitSize(customWm.width, customWm.height, 148 * u, 62 * u);
-            padX = 4 * u; padY = 4 * u;
-          }
-          return { isImgOnly: true, w: emW + padX * 2, h: emH + padY * 2, emW, emH, padX, padY };
-        }
-
-        if (badgeStyle === "lockup") {
-          const emTarget = 46 * u;
-          const [emW, emH] = customWm ? fitSize(customWm.width, customWm.height, emTarget * 2.2, emTarget) : [emTarget, emTarget];
-          const fBrand = `700 ${16 * u}px ${fontFamily}`;
-          const fSub = `400 ${8.5 * u}px ${fontFamily}`;
-          ctx.font = fBrand; const bw = hasTitle ? ctx.measureText(title).width : 0; const bh = hasTitle ? 16 * u : 0;
-          ctx.font = fSub; const sw = hasSub ? ctx.measureText(subtitle).width : 0; const sh = hasSub ? 9 * u : 0;
-          const padX = 18 * u, padY = 12 * u;
-          const gapEm = (hasTitle || hasSub) ? 6 * u : 0;
-          const gapSub = (hasTitle && hasSub) ? 4 * u : 0;
-          return { isImgOnly: false, w: Math.max(emW, bw, sw) + padX * 2, h: padY * 2 + emH + gapEm + bh + gapSub + sh, emW, emH, fBrand, fSub, bw, bh, sw, sh, padX, padY, gapEm, gapSub, hasTitle, hasSub };
-        }
-
-        const emTarget = (hasTitle && hasSub ? 32 : 28) * u;
-        const [emW, emH] = customWm ? fitSize(customWm.width, customWm.height, emTarget * 2.4, emTarget) : [emTarget, emTarget];
-        const fBrand = `700 ${(hasTitle && hasSub ? 15.5 : 16) * u}px ${fontFamily}`;
-        const fSub = `400 ${(hasTitle && hasSub ? 8.8 : 10) * u}px ${fontFamily}`;
-        ctx.font = fBrand; const bw = hasTitle ? ctx.measureText(title).width : 0; const bh = hasTitle ? (hasSub ? 15.5 : 16) * u : 0;
-        ctx.font = fSub; const sw = hasSub ? ctx.measureText(subtitle).width : 0; const sh = hasSub ? (hasTitle ? 9.5 : 10.5) * u : 0;
-        const textGap = (hasTitle && hasSub) ? 3 * u : 0;
-        const textH = bh + textGap + sh;
-        const padL = (badgeStyle === "pill" ? 10 : 6) * u;
-        const padR = (badgeStyle === "pill" ? 16 : 8) * u;
-        const padY = (badgeStyle === "pill" ? 8 : 6) * u;
-        const gap = (badgeStyle === "pill" ? 8 : 7) * u;
-        return { isImgOnly: false, w: padL + emW + gap + Math.max(bw, sw) + padR, h: Math.max(emH, textH) + padY * 2, emW, emH, fBrand, fSub, bw, bh, sw, sh, textGap, textH, padL, padR, padY, gap, hasTitle, hasSub };
-      }
-
-      function computePos(imgW, imgH, lw, lh, pos, marginPx) {
-        if (pos === "bottom-left") return [marginPx, Math.max(0, imgH - lh - marginPx)];
-        if (pos === "bottom-right") return [Math.max(0, imgW - lw - marginPx), Math.max(0, imgH - lh - marginPx)];
-        if (pos === "top-left") return [marginPx, marginPx];
-        if (pos === "top-right") return [Math.max(0, imgW - lw - marginPx), marginPx];
-        if (pos === "bottom-center") return [Math.max(0, (imgW - lw) / 2), Math.max(0, imgH - lh - marginPx)];
-        if (pos === "center") return [Math.max(0, (imgW - lw) / 2), Math.max(0, (imgH - lh) / 2)];
-        return [marginPx, Math.max(0, imgH - lh - marginPx)];
-      }
-
-      function drawTiled(ctx, w, h, theme, u, alpha, title, customWm) {
-        const pal = PALETTES[theme];
-        const hasTitle = Boolean(title);
-        ctx.save();
-        ctx.translate(w / 2, h / 2);
-        ctx.rotate(-Math.PI / 6);
-        const diag = Math.hypot(w, h) * 1.3;
-        ctx.globalAlpha = Math.max(0.03, Math.min(1, alpha));
-        const fg = rgbaStr(pal.fg, 1);
-        const dot = rgbaStr(pal.accent, 1);
-
-        let stampW, stampH, emW = 0, emH = 0, gap = 6 * u;
-        if (customWm && !hasTitle) {
-          [emW, emH] = fitSize(customWm.width, customWm.height, 84 * u, 36 * u);
-          stampW = emW; stampH = emH;
-        } else {
-          const emT = 24 * u;
-          [emW, emH] = customWm ? fitSize(customWm.width, customWm.height, emT * 2.4, emT) : [emT, emT];
-          ctx.font = `700 ${13.5 * u}px 'Be Vietnam Pro', 'Inter', system-ui, sans-serif`;
-          ctx.textBaseline = "middle";
-          const bw = ctx.measureText(title || BRAND).width;
-          stampW = emW + gap + bw; stampH = Math.max(emH, 16 * u);
-        }
-        const stepX = Math.max(stampW * 1.75, 110 * u);
-        const stepY = Math.max(stampH * 3.1, 92 * u);
-
-        let row = 0;
-        for (let y = -diag / 2; y < diag / 2 + stepY; y += stepY) {
-          const offset = (row % 2 === 1) ? stepX / 2 : 0;
-          for (let x = -diag / 2 - stepX + offset; x < diag / 2 + stepX; x += stepX) {
-            if (customWm && !hasTitle) {
-              ctx.drawImage(customWm, x, y - emH / 2, emW, emH);
-            } else {
-              if (customWm) ctx.drawImage(customWm, x, y - emH / 2, emW, emH);
-              else drawChamferT(ctx, x, y - emH / 2, emH, fg, dot);
-              ctx.fillStyle = fg;
-              ctx.fillText(title || BRAND, x + emW + gap, y + 0.5 * u);
-            }
-          }
-          row++;
-        }
+      function drawTiled(ctx,w,h,theme,u,alpha,title,wm){
+        const pal=PALETTES[theme],ht=Boolean(title);
+        ctx.save();ctx.translate(w/2,h/2);ctx.rotate(-Math.PI/6);
+        const diag=Math.hypot(w,h)*1.3;ctx.globalAlpha=Math.max(0.03,Math.min(1,alpha));
+        const fg=rgbaStr(pal.fg,1),dot=rgbaStr(pal.accent,1),gap=6*u;
+        let sw,sh,emW=0,emH=0;
+        if(wm&&!ht){[emW,emH]=fitSize(wm.width,wm.height,84*u,36*u);sw=emW;sh=emH;}
+        else{const et=24*u;[emW,emH]=wm?fitSize(wm.width,wm.height,et*2.4,et):[et,et];ctx.font=`700 ${13.5*u}px 'Be Vietnam Pro','Inter',system-ui,sans-serif`;ctx.textBaseline="middle";sw=emW+gap+ctx.measureText(title||BRAND).width;sh=Math.max(emH,16*u);}
+        const stepX=Math.max(sw*1.75,110*u),stepY=Math.max(sh*3.1,92*u);let row=0;
+        for(let y=-diag/2;y<diag/2+stepY;y+=stepY){const off=(row%2===1)?stepX/2:0;for(let x=-diag/2-stepX+off;x<diag/2+stepX;x+=stepX){if(wm&&!ht)ctx.drawImage(wm,x,y-emH/2,emW,emH);else{if(wm)ctx.drawImage(wm,x,y-emH/2,emW,emH);else drawChamferT(ctx,x,y-emH/2,emH,fg,dot);ctx.fillStyle=fg;ctx.fillText(title||BRAND,x+emW+gap,y+0.5*u);}}row++;}
         ctx.restore();
       }
 
-      function renderWatermarkedCanvas(img, cfg) {
-        const w = img.naturalWidth || img.width;
-        const h = img.naturalHeight || img.height;
-        const out = document.createElement("canvas");
-        out.width = w; out.height = h;
-        const ctx = out.getContext("2d");
-        ctx.drawImage(img, 0, 0, w, h);
+      // Overlay-FREE export pipeline: Step 1 (AI clean + manual boxes) -> Step 2 (Watermark unless cleanOnly)
+      function renderExportCanvas(item, cfg) {
+        const cleaned = getCleanedCanvas(item, cfg);
+        const w=item.w, h=item.h;
+        const out=document.createElement("canvas"); out.width=w; out.height=h;
+        const ctx=out.getContext("2d"); ctx.drawImage(cleaned.canvas, 0, 0);
 
-        const shortEdge = Math.min(w, h);
-        const effOpacity = cfg.opacity / 100;
-        const uBase = Math.max(0.35, shortEdge / 576) * (cfg.scale / 100);
-        const marginPx = Math.max(4, shortEdge * (cfg.margin / 100));
-        const { title, subtitle } = resolveLabels();
+        if (cfg.cleanOnly) return { canvas: out, theme: "dark", lum: 0, detections: cleaned.detections };
 
-        if (cfg.style === "tiled") {
-          const lum = measureLuminance(out, 0, 0, w, h);
-          const resolved = cfg.theme === "auto" ? (lum >= 145 ? "light" : "dark") : cfg.theme;
-          const wm = getProcessedWatermark(resolved);
-          drawTiled(ctx, w, h, resolved, uBase, Math.max(0.05, Math.min(1, effOpacity)), title, wm);
-          return { canvas: out, theme: resolved, lum };
+        const se=Math.min(w,h), eo=cfg.opacity/100, uBase=Math.max(0.35,se/576)*(cfg.scale/100), mg=Math.max(4,se*(cfg.margin/100));
+        const {title,subtitle}=resolveLabels();
+        if (cfg.style==="tiled") {
+          const lum=measureLuminance(out,0,0,w,h), res=cfg.theme==="auto"?(lum>=145?"light":"dark"):cfg.theme;
+          drawTiled(ctx,w,h,res,uBase,Math.max(0.05,Math.min(1,eo)),title,getProcessedWatermark(res));
+          return { canvas:out, theme:res, lum, detections:cleaned.detections };
         }
-
-        const badgeStyle = cfg.style === "both" ? "pill" : cfg.style;
-        const probeTheme = cfg.theme === "auto" ? "dark" : cfg.theme;
-        const probeWm = getProcessedWatermark(probeTheme);
-        let u = uBase;
-        let m = buildBadgeMetrics(ctx, badgeStyle, u, title, subtitle, probeWm);
-        if (m.w > w * 0.65 && w > 80) {
-          u *= (w * 0.65) / m.w;
-          m = buildBadgeMetrics(ctx, badgeStyle, u, title, subtitle, probeWm);
-        }
-        const [bx, by] = computePos(w, h, m.w, m.h, cfg.pos, marginPx);
-        const lum = measureLuminance(out, bx, by, m.w, m.h);
-        const threshold = (badgeStyle === "pill" || badgeStyle === "lockup") ? 175 : 145;
-        const resolved = cfg.theme === "auto" ? (lum >= threshold ? "light" : "dark") : cfg.theme;
-        const wm = resolved === probeTheme ? probeWm : getProcessedWatermark(resolved);
-        const pal = PALETTES[resolved];
-
-        if (cfg.style === "both") {
-          const tLum = measureLuminance(out, 0, 0, w, h);
-          const tTheme = cfg.theme === "auto" ? (tLum >= 145 ? "light" : "dark") : resolved;
-          const tWm = getProcessedWatermark(tTheme);
-          drawTiled(ctx, w, h, tTheme, uBase, Math.min(effOpacity * 0.22, 0.20), title, tWm);
-        }
-
-        ctx.save();
-        ctx.shadowColor = resolved === "dark" ? "rgba(0,0,0,0.45)" : "rgba(24,24,27,0.28)";
-        ctx.shadowBlur = Math.max(4, (badgeStyle === "minimal" ? 10 : 12) * u);
-        ctx.shadowOffsetY = Math.max(1, 2.5 * u);
-
-        if (badgeStyle === "pill" || badgeStyle === "lockup") {
-          roundRectPath(ctx, bx, by, m.w, m.h, badgeStyle === "pill" ? m.h / 2 : 14 * u);
-          ctx.fillStyle = rgbaStr(pal.bg, (resolved === "light" ? 0.80 : 0.70) * effOpacity);
-          ctx.fill();
-          ctx.shadowColor = "transparent";
-          ctx.lineWidth = Math.max(1, u);
-          ctx.strokeStyle = rgbaStr(pal.border, 0.85 * effOpacity);
-          ctx.stroke();
-        }
-
-        const fgCol = rgbaStr(pal.fg, effOpacity);
-        const dotCol = rgbaStr(pal.accent, effOpacity);
-        const subCol = rgbaStr(badgeStyle === "minimal" ? pal.fg : pal.muted, effOpacity * (badgeStyle === "minimal" ? 0.92 : 0.88));
-
-        if (m.isImgOnly && wm) {
-          ctx.globalAlpha = effOpacity;
-          ctx.drawImage(wm, bx + (m.w - m.emW) / 2, by + (m.h - m.emH) / 2, m.emW, m.emH);
-        } else if (badgeStyle === "lockup") {
-          const ex = bx + (m.w - m.emW) / 2, ey = by + m.padY;
-          if (wm) { ctx.globalAlpha = effOpacity; ctx.drawImage(wm, ex, ey, m.emW, m.emH); ctx.globalAlpha = 1; }
-          else drawChamferT(ctx, ex, ey, m.emH, fgCol, dotCol);
-          ctx.textAlign = "center"; ctx.textBaseline = "top";
-          let cy = ey + m.emH + m.gapEm;
-          if (m.hasTitle) { ctx.fillStyle = fgCol; ctx.font = m.fBrand; ctx.fillText(title, bx + m.w / 2, cy); cy += m.bh + m.gapSub; }
-          if (m.hasSub) { ctx.fillStyle = subCol; ctx.font = m.fSub; ctx.fillText(subtitle, bx + m.w / 2, cy); }
-        } else {
-          const ey = by + (m.h - m.emH) / 2;
-          if (wm) { ctx.globalAlpha = effOpacity; ctx.drawImage(wm, bx + m.padL, ey, m.emW, m.emH); ctx.globalAlpha = 1; }
-          else drawChamferT(ctx, bx + m.padL, ey, m.emH, fgCol, dotCol);
-          const tx = bx + m.padL + m.emW + m.gap;
-          let ty = by + (m.h - m.textH) / 2;
-          ctx.textAlign = "left"; ctx.textBaseline = "top";
-          if (m.hasTitle) { ctx.fillStyle = fgCol; ctx.font = m.fBrand; ctx.fillText(title, tx, ty); ty += m.bh + m.textGap; }
-          if (m.hasSub) { ctx.fillStyle = subCol; ctx.font = m.fSub; ctx.fillText(subtitle, tx, ty); }
-        }
+        const bs=cfg.style==="both"?"pill":cfg.style, pt=cfg.theme==="auto"?"dark":cfg.theme, pwm=getProcessedWatermark(pt);
+        let u=uBase, m=buildMetrics(ctx,bs,u,title,subtitle,pwm);
+        if(m.w>w*0.65&&w>80){u*=(w*0.65)/m.w;m=buildMetrics(ctx,bs,u,title,subtitle,pwm);}
+        const [bx,by]=computePos(w,h,m.w,m.h,cfg.pos,mg), lum=measureLuminance(out,bx,by,m.w,m.h);
+        const res=cfg.theme==="auto"?(lum>=(bs==="minimal"?145:175)?"light":"dark"):cfg.theme;
+        const wm=res===pt?pwm:getProcessedWatermark(res), pal=PALETTES[res];
+        if(cfg.style==="both"){const tl=measureLuminance(out,0,0,w,h),tt=cfg.theme==="auto"?(tl>=145?"light":"dark"):res;drawTiled(ctx,w,h,tt,uBase,Math.min(eo*0.22,0.20),title,getProcessedWatermark(tt));}
+        ctx.save();ctx.shadowColor=res==="dark"?"rgba(0,0,0,0.45)":"rgba(24,24,27,0.28)";ctx.shadowBlur=Math.max(4,(bs==="minimal"?10:12)*u);ctx.shadowOffsetY=Math.max(1,2.5*u);
+        if(bs==="pill"||bs==="lockup"){roundRectPath(ctx,bx,by,m.w,m.h,bs==="pill"?m.h/2:14*u);ctx.fillStyle=rgbaStr(pal.bg,(res==="light"?0.80:0.70)*eo);ctx.fill();ctx.shadowColor="transparent";ctx.lineWidth=Math.max(1,u);ctx.strokeStyle=rgbaStr(pal.border,0.85*eo);ctx.stroke();}
+        const fg=rgbaStr(pal.fg,eo),dot=rgbaStr(pal.accent,eo),sub=rgbaStr(bs==="minimal"?pal.fg:pal.muted,eo*(bs==="minimal"?0.92:0.88));
+        if(m.isImgOnly&&wm){ctx.globalAlpha=eo;ctx.drawImage(wm,bx+(m.w-m.emW)/2,by+(m.h-m.emH)/2,m.emW,m.emH);}
+        else if(bs==="lockup"){const ex=bx+(m.w-m.emW)/2,ey=by+m.py;if(wm){ctx.globalAlpha=eo;ctx.drawImage(wm,ex,ey,m.emW,m.emH);ctx.globalAlpha=1;}else drawChamferT(ctx,ex,ey,m.emH,fg,dot);ctx.textAlign="center";ctx.textBaseline="top";let cy=ey+m.emH+m.ge;if(m.ht){ctx.fillStyle=fg;ctx.font=m.fb;ctx.fillText(title,bx+m.w/2,cy);cy+=m.bh+m.gs;}if(m.hs){ctx.fillStyle=sub;ctx.font=m.fs;ctx.fillText(subtitle,bx+m.w/2,cy);}}
+        else{const ey=by+(m.h-m.emH)/2;if(wm){ctx.globalAlpha=eo;ctx.drawImage(wm,bx+m.pl,ey,m.emW,m.emH);ctx.globalAlpha=1;}else drawChamferT(ctx,bx+m.pl,ey,m.emH,fg,dot);const tx=bx+m.pl+m.emW+m.gap;let ty=by+(m.h-m.th)/2;ctx.textAlign="left";ctx.textBaseline="top";if(m.ht){ctx.fillStyle=fg;ctx.font=m.fb;ctx.fillText(title,tx,ty);ty+=m.bh+m.tg;}if(m.hs){ctx.fillStyle=sub;ctx.font=m.fs;ctx.fillText(subtitle,tx,ty);}}
         ctx.restore();
-        return { canvas: out, theme: resolved, lum };
+        return { canvas:out, theme:res, lum, detections:cleaned.detections };
       }
 
       function createDemoImage() {
         return new Promise((resolve) => {
-          const c = document.createElement("canvas");
-          c.width = 1200; c.height = 800;
-          const ctx = c.getContext("2d");
-          const gd = ctx.createLinearGradient(0, 0, 600, 800);
-          gd.addColorStop(0, "#141417"); gd.addColorStop(1, "#09090b");
-          ctx.fillStyle = gd; ctx.fillRect(0, 0, 600, 800);
-          const gl = ctx.createLinearGradient(600, 0, 1200, 800);
-          gl.addColorStop(0, "#f4f4f5"); gl.addColorStop(1, "#e4e4e7");
-          ctx.fillStyle = gl; ctx.fillRect(600, 0, 600, 800);
-          ctx.strokeStyle = "rgba(128,128,128,0.12)"; ctx.lineWidth = 1;
-          for (let x = 0; x < 1200; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 800); ctx.stroke(); }
-          for (let y = 0; y < 800; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1200, y); ctx.stroke(); }
-          roundRectPath(ctx, 410, 220, 380, 320, 28); ctx.fillStyle = "#e8e1d3"; ctx.fill();
-          ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,0.18)"; ctx.stroke();
-          roundRectPath(ctx, 452, 260, 296, 186, 14); ctx.fillStyle = "#0b0f14"; ctx.fill();
-          ctx.fillStyle = "#f97316"; ctx.fillRect(480, 292, 54, 6);
-          ctx.fillStyle = "#fafafa"; ctx.font = "600 42px system-ui, sans-serif"; ctx.fillText("TongHub", 480, 355);
-          ctx.fillStyle = "#a1a1aa"; ctx.font = "500 18px monospace"; ctx.fillText("STUDIO v1.1.0 DEMO", 480, 396);
-          ["#dc2626","#14b8a6","#f59e0b"].forEach((col,i)=>{ roundRectPath(ctx,466+i*48,470,34,34,8); ctx.fillStyle=col; ctx.fill(); });
-          ctx.fillStyle = "rgba(255,255,255,0.45)"; ctx.font = "600 16px monospace"; ctx.fillText("DARK ZONE  ·  L ≈ 18", 48, 60);
-          ctx.fillStyle = "rgba(9,9,11,0.5)"; ctx.fillText("LIGHT ZONE  ·  L ≈ 238", 920, 60);
-          const url = c.toDataURL("image/png");
-          const img = new Image();
-          img.onload = () => resolve({ id: "demo", name: "demo-preview.png", w: c.width, h: c.height, img, thumbUrl: url, isDemo: true });
-          img.src = url;
+          const c=document.createElement("canvas");c.width=1200;c.height=800;const ctx=c.getContext("2d");
+          const gd=ctx.createLinearGradient(0,0,1200,800);gd.addColorStop(0,"#141418");gd.addColorStop(1,"#0b0c10");ctx.fillStyle=gd;ctx.fillRect(0,0,1200,800);
+          ctx.strokeStyle="rgba(255,255,255,0.05)";for(let x=0;x<1200;x+=60){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,800);ctx.stroke();}for(let y=0;y<800;y+=60){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1200,y);ctx.stroke();}
+          roundRectPath(ctx,370,190,460,360,28);ctx.fillStyle="#e8e1d3";ctx.fill();
+          roundRectPath(ctx,420,240,360,210,14);ctx.fillStyle="#0b0f14";ctx.fill();ctx.fillStyle="#f97316";ctx.fillRect(452,276,56,6);
+          ctx.fillStyle="#fafafa";ctx.font="600 44px system-ui,sans-serif";ctx.fillText("TongHub",452,340);
+          ctx.fillStyle="#a1a1aa";ctx.font="500 18px monospace";ctx.fillText("STUDIO v1.2.0 DEMO",452,382);
+          ctx.fillStyle="rgba(255,255,255,0.45)";ctx.font="500 15px monospace";ctx.fillText("GÓC PHẢI DƯỚI CÓ NGÔI SAO GEMINI MẪU ĐỂ TEST AUTO-CLEAN",40,52);
+          ["#dc2626","#14b8a6","#f59e0b"].forEach((col,i)=>{roundRectPath(ctx,432+i*52,478,36,36,8);ctx.fillStyle=col;ctx.fill();});
+
+          // Render realistic Gemini 4-point sparkle (R=21, p=0.70, alpha=0.50) at bottom-right
+          const imgD=ctx.getImageData(0,0,1200,800), d=imgD.data, cx=1138, cy=738, r=21, aEst=0.50;
+          for(let y=cy-24;y<=cy+24;y++) for(let x=cx-24;x<=cx+24;x++){
+            const m=geminiStarMask(x-cx,y-cy,r,0.70,1.0), a=aEst*m; if(a>0.004){const i=(y*1200+x)*4;d[i]=Math.round(d[i]*(1-a)+255*a);d[i+1]=Math.round(d[i+1]*(1-a)+255*a);d[i+2]=Math.round(d[i+2]*(1-a)+255*a);}
+          }
+          ctx.putImageData(imgD,0,0);
+
+          const url=c.toDataURL("image/png"),im=new Image();
+          im.onload=()=>resolve({id:"demo",name:"demo-gemini.png",w:1200,h:800,img:im,thumbUrl:url,isDemo:true,manualBoxes:[]});
+          im.src=url;
         });
       }
 
-      function escapeHtml(s) {
-        return String(s).replace(/[&<>"']/g, (ch) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[ch]));
+      function escapeHtml(s){return String(s).replace(/[&<>"']/g,(ch)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+
+      function drawOverlays(ctx, detections, activeDrag) {
+        if (!state.cfg.showOverlay && !activeDrag) return;
+        const scaleStroke = Math.max(2, previewCanvas.width / 450);
+        const fontPx = Math.max(12, Math.round(previewCanvas.width / 56));
+        ctx.save();
+        ctx.font = `600 ${fontPx}px ui-monospace, monospace`;
+        ctx.textBaseline = "bottom";
+        for (const det of detections) {
+          const [bx,by,bw,bh] = det.box;
+          const col = det.kind === "manual" ? "#F97316" : "#22C55E";
+          ctx.strokeStyle = col; ctx.lineWidth = scaleStroke; ctx.setLineDash([scaleStroke*3, scaleStroke*2]);
+          ctx.strokeRect(bx, by, bw, bh);
+          const lbl = det.kind === "gemini" ? `Gemini ${Math.round(det.confidence*100)}%` : (det.kind === "notebook" ? `Notebook ${Math.round(det.confidence*100)}%` : "Manual Erase");
+          ctx.setLineDash([]); const tw = ctx.measureText(lbl).width + 10, th = fontPx + 6;
+          const ly = by > th + 2 ? by - 2 : by + bh + th;
+          ctx.fillStyle = col; ctx.fillRect(bx, ly - th, tw, th);
+          ctx.fillStyle = "#09090B"; ctx.fillText(lbl, bx + 5, ly - 3);
+        }
+        if (activeDrag) {
+          const [x,y,bw,bh]=activeDrag;
+          ctx.strokeStyle="#F97316"; ctx.lineWidth=scaleStroke; ctx.setLineDash([scaleStroke*3, scaleStroke*2]);
+          ctx.fillStyle="rgba(249,115,22,0.18)"; ctx.fillRect(x,y,bw,bh); ctx.strokeRect(x,y,bw,bh);
+        }
+        ctx.restore();
+      }
+
+      function renderWmMiniPreview() {
+        const c=$("wmPreviewCanvas"),hint=$("wmEmptyHint"),proc=getProcessedWatermark(state.cfg.theme==="light"?"light":"dark");
+        if(!proc){c.classList.add("hidden");hint.classList.remove("hidden");return;}
+        c.width=proc.width;c.height=proc.height;c.getContext("2d").drawImage(proc,0,0);
+        c.classList.remove("hidden");hint.classList.add("hidden");
       }
 
       function renderPreview() {
         renderWmMiniPreview();
-        const item = state.queue[state.activeIdx];
-        if (!item) return;
+        const item = state.queue[state.activeIdx]; if (!item) return;
         $("metaName").innerHTML = `<strong>${escapeHtml(item.name)}</strong>`;
         $("metaSize").textContent = `${item.w} × ${item.h}`;
         $("compareBadge").classList.toggle("show", state.showOriginal);
+        const mCount = (item.manualBoxes || []).length;
+        $("eraseClearBtn").textContent = `Xoá (${mCount})`;
+        $("eraseHint").classList.toggle("hidden", !state.eraseMode);
+        dropZone.classList.toggle("erase-mode", state.eraseMode);
+
         if (state.showOriginal) {
-          previewCanvas.width = item.w; previewCanvas.height = item.h;
+          previewCanvas.width=item.w; previewCanvas.height=item.h;
           previewCanvas.getContext("2d").drawImage(item.img, 0, 0, item.w, item.h);
           return;
         }
-        const { canvas, theme, lum } = renderWatermarkedCanvas(item.img, state.cfg);
-        previewCanvas.width = canvas.width; previewCanvas.height = canvas.height;
-        previewCanvas.getContext("2d").drawImage(canvas, 0, 0);
-        const label = theme === "light" ? "Light" : "Dark";
-        $("metaDetect").textContent = state.cfg.theme === "auto" ? `Auto → ${label} (L=${Math.round(lum)})` : `Forced ${label} (L=${Math.round(lum)})`;
-        $("themeDetectVal").textContent = state.cfg.theme === "auto" ? `${label} (L=${Math.round(lum)})` : label;
-      }
+        const res = renderExportCanvas(item, state.cfg);
+        state.lastDetections = res.detections;
+        previewCanvas.width = res.canvas.width; previewCanvas.height = res.canvas.height;
+        const pCtx = previewCanvas.getContext("2d");
+        pCtx.drawImage(res.canvas, 0, 0);
+        drawOverlays(pCtx, res.detections, state.dragBox);
 
-      // ------------------------------------------------------------------
-      // Watermark Library (Local Server /watermarks/ or localStorage)
-      // ------------------------------------------------------------------
-      async function loadImageFromSrc(src, crossOrigin) {
-        return new Promise((resolve, reject) => {
-          const im = new Image();
-          if (crossOrigin) im.crossOrigin = "anonymous";
-          im.onload = () => resolve(im);
-          im.onerror = () => reject(new Error("Không giải mã được ảnh."));
-          im.src = src;
-        });
-      }
-
-      function blobToDataUrl(blob) {
-        return new Promise((resolve, reject) => {
-          const fr = new FileReader();
-          fr.onload = () => resolve(fr.result);
-          fr.onerror = () => reject(new Error("Lỗi đọc dữ liệu ảnh."));
-          fr.readAsDataURL(blob);
-        });
-      }
-
-      function resizeToPngDataUrl(img, maxSide) {
-        const iw = img.naturalWidth || img.width;
-        const ih = img.naturalHeight || img.height;
-        const r = Math.min(1, maxSide / Math.max(iw, ih));
-        const c = document.createElement("canvas");
-        c.width = Math.max(1, Math.round(iw * r));
-        c.height = Math.max(1, Math.round(ih * r));
-        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-        return c.toDataURL("image/png");
-      }
-
-      function loadLocalLibrary() {
-        try {
-          const raw = localStorage.getItem(LIB_KEY);
-          if (raw) {
-            const arr = JSON.parse(raw);
-            if (Array.isArray(arr)) state.wmLibrary = arr.slice(0, MAX_LOCAL_LIB);
-          }
-        } catch (_) {}
-      }
-
-      function saveLocalLibrary() {
-        try {
-          localStorage.setItem(LIB_KEY, JSON.stringify(state.wmLibrary.slice(0, MAX_LOCAL_LIB)));
-        } catch (_) {
-          setWmStatus("Bộ nhớ localStorage đầy — hãy xoá bớt watermark cũ.", "err");
-        }
-      }
-
-      async function refreshLibrary() {
-        if (state.serverMode) {
-          try {
-            const res = await fetch("/api/watermarks");
-            if (res.ok) {
-              const data = await res.json();
-              state.wmLibrary = (data.items || []).map((it) => ({
-                id: "srv_" + it.name,
-                name: it.name,
-                url: it.url,
-                serverPath: it.path,
-                serverName: it.name,
-              }));
-            }
-          } catch (_) {}
+        const cleanChip = $("metaClean"), readout = $("cleanReadout");
+        if (res.detections.length) {
+          const summary = res.detections.map((d)=>{
+            if(d.kind==="gemini") return `Gemini ${d.box[2]}×${d.box[3]} (α=${d.alpha.toFixed(2)} · ${Math.round(d.confidence*100)}%)`;
+            if(d.kind==="notebook") return `Notebook ${d.box[2]}×${d.box[3]}`;
+            return `Thủ công ${d.box[2]}×${d.box[3]}`;
+          }).join(" + ");
+          cleanChip.textContent = "Đã xoá: " + summary;
+          cleanChip.classList.add("clean-hit");
+          readout.textContent = "Đã dò & xoá: " + summary;
+          readout.className = "mini-note ok";
         } else {
-          loadLocalLibrary();
+          cleanChip.textContent = state.cfg.autoClean === "off" ? "Auto-Clean: Tắt" : "Không thấy logo AI";
+          cleanChip.classList.remove("clean-hit");
+          readout.textContent = state.cfg.autoClean === "off" ? "Đã tắt tự xoá logo AI." : "An toàn: không phát hiện logo AI ở góc dưới phải.";
+          readout.className = "mini-note";
         }
+
+        if (state.cfg.cleanOnly) {
+          $("metaDetect").textContent = "Chỉ xoá logo (không đóng dấu)";
+        } else {
+          const lb = res.theme==="light"?"Light":"Dark";
+          $("metaDetect").textContent = state.cfg.theme==="auto" ? `Auto → ${lb} (L=${Math.round(res.lum)})` : `Forced ${lb} (L=${Math.round(res.lum)})`;
+          $("themeDetectVal").textContent = state.cfg.theme==="auto" ? `${lb} (L=${Math.round(res.lum)})` : lb;
+        }
+      }
+
+      // ------------------------------------------------------------------
+      // Watermark Library & Loaders (v1.1.0)
+      // ------------------------------------------------------------------
+      function loadImageFromSrc(s){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error("Lỗi giải mã ảnh"));im.src=s;});}
+      function blobToDataUrl(b){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(b);});}
+      function resizeToPngDataUrl(im,ms){const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,r=Math.min(1,ms/Math.max(iw,ih)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(iw*r));c.height=Math.max(1,Math.round(ih*r));c.getContext("2d").drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/png");}
+      function loadLocalLibrary(){try{const r=localStorage.getItem(LIB_KEY);if(r){const a=JSON.parse(r);if(Array.isArray(a))state.wmLibrary=a.slice(0,MAX_LOCAL_LIB);}}catch(_){}}
+      function saveLocalLibrary(){try{localStorage.setItem(LIB_KEY,JSON.stringify(state.wmLibrary.slice(0,MAX_LOCAL_LIB)));}catch(_){setWmStatus("localStorage đầy.","err");}}
+      async function refreshLibrary(){
+        if(state.serverMode){try{const r=await fetch("/api/watermarks");if(r.ok){const d=await r.json();state.wmLibrary=(d.items||[]).map((it)=>({id:"srv_"+it.name,name:it.name,url:it.url,serverPath:it.path,serverName:it.name}));}}catch(_){}}
+        else loadLocalLibrary();
         renderWmLibrary();
       }
-
-      function renderWmLibrary() {
-        const strip = $("wmLibStrip");
-        strip.innerHTML = "";
-
-        // Always put TongHub default card first
-        const def = document.createElement("div");
-        def.className = "thumb-item wm-lib" + (state.cfg.wmSource === "default" ? " active" : "");
-        def.title = "TongHub (Chamfer T mặc định)";
-        def.innerHTML = `<svg width="26" height="26" viewBox="0 0 64 64"><path d="M 14 10 H 38 V 50 L 34 54 H 26 V 22 H 10 V 14 Z" fill="var(--trace)"/><circle cx="48" cy="16" r="6.2" fill="var(--accent)"/></svg><span>TongHub</span>`;
-        def.addEventListener("click", () => {
-          state.cfg.wmSource = "default";
-          state.cfg.showLabel = true;
-          if (!state.cfg.subtitle) state.cfg.subtitle = "© 2026 · All rights reserved";
-          syncControlsFromCfg(); saveCfg(); renderWmLibrary(); renderPreview();
-        });
+      function renderWmLibrary(){
+        const strip=$("wmLibStrip");strip.innerHTML="";
+        const def=document.createElement("div");def.className="thumb-item wm-lib"+(state.cfg.wmSource==="default"?" active":"");
+        def.innerHTML=`<svg width="24" height="24" viewBox="0 0 64 64"><path d="M 14 10 H 38 V 50 L 34 54 H 26 V 22 H 10 V 14 Z" fill="var(--trace)"/><circle cx="48" cy="16" r="6.2" fill="var(--accent)"/></svg><span>TongHub</span>`;
+        def.addEventListener("click",()=>{state.cfg.wmSource="default";state.cfg.showLabel=true;if(!state.cfg.subtitle)state.cfg.subtitle="© 2026 · All rights reserved";syncControls();saveCfg();renderWmLibrary();renderPreview();});
         strip.appendChild(def);
-
-        state.wmLibrary.forEach((item) => {
-          const el = document.createElement("div");
-          const isActive = state.cfg.wmSource === "custom" && state.activeWm && state.activeWm.id === item.id;
-          el.className = "thumb-item wm-lib checker" + (isActive ? " active" : "");
-          el.title = item.name;
-          const im = document.createElement("img");
-          im.src = item.url || item.dataUrl;
-          im.alt = item.name;
-          el.appendChild(im);
-          el.addEventListener("click", async () => {
-            try {
-              const loaded = await loadImageFromSrc(item.url || item.dataUrl, false);
-              state.activeWm = {
-                id: item.id,
-                name: item.name,
-                img: loaded,
-                dataUrl: item.dataUrl || null,
-                serverPath: item.serverPath || null,
-                serverName: item.serverName || null,
-              };
-              state.cfg.wmSource = "custom";
-              state.cfg.showLabel = false;
-              syncControlsFromCfg(); saveCfg(); renderWmLibrary(); renderPreview();
-              setWmStatus(`Đang dùng: ${item.name}`, "ok");
-            } catch (err) {
-              setWmStatus("Không mở được watermark đã lưu.", "err");
-            }
-          });
-          const rm = document.createElement("button");
-          rm.type = "button"; rm.className = "thumb-rm"; rm.textContent = "×";
-          rm.title = "Xoá khỏi thư viện";
-          rm.addEventListener("click", async (e) => {
-            e.stopPropagation();
-            if (state.serverMode && item.serverName) {
-              await fetch(`/api/watermarks/${encodeURIComponent(item.serverName)}`, { method: "DELETE" });
-              await refreshLibrary();
-            } else {
-              state.wmLibrary = state.wmLibrary.filter((x) => x.id !== item.id);
-              saveLocalLibrary(); renderWmLibrary();
-            }
-          });
-          el.appendChild(rm);
-          strip.appendChild(el);
+        state.wmLibrary.forEach((it)=>{
+          const el=document.createElement("div");el.className="thumb-item wm-lib checker"+(state.cfg.wmSource==="custom"&&state.activeWm&&state.activeWm.id===it.id?" active":"");
+          const im=document.createElement("img");im.src=it.url||it.dataUrl;im.alt=it.name;el.appendChild(im);
+          el.addEventListener("click",async()=>{try{const ld=await loadImageFromSrc(it.url||it.dataUrl);state.activeWm={id:it.id,name:it.name,img:ld,dataUrl:it.dataUrl||null,serverPath:it.serverPath||null,serverName:it.serverName||null};state.cfg.wmSource="custom";state.cfg.showLabel=false;syncControls();saveCfg();renderWmLibrary();renderPreview();setWmStatus("Đang dùng: "+it.name,"ok");}catch(_){setWmStatus("Lỗi mở logo.","err");}});
+          const rm=document.createElement("button");rm.type="button";rm.className="thumb-rm";rm.textContent="×";
+          rm.addEventListener("click",async(e)=>{e.stopPropagation();if(state.serverMode&&it.serverName){await fetch(`/api/watermarks/${encodeURIComponent(it.serverName)}`,{method:"DELETE"});await refreshLibrary();}else{state.wmLibrary=state.wmLibrary.filter((x)=>x.id!==it.id);saveLocalLibrary();renderWmLibrary();}});
+          el.appendChild(rm);strip.appendChild(el);
         });
       }
-
-      async function setActiveCustomWatermark(img, name, existingDataUrl) {
-        const dataUrl = existingDataUrl || resizeToPngDataUrl(img, 512);
-        state.activeWm = {
-          id: `wm_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          name: name || "custom-watermark.png",
-          img,
-          dataUrl,
-          serverPath: null,
-          serverName: null,
-        };
-        state.cfg.wmSource = "custom";
-        state.cfg.showLabel = false; // Default image-only for custom watermark
-        syncControlsFromCfg(); saveCfg(); renderWmLibrary(); renderPreview();
-        setWmStatus(`Đã nạp watermark: ${state.activeWm.name}`, "ok");
+      async function handleWatermarkBlob(blob, name){
+        const du=await blobToDataUrl(blob), im=await loadImageFromSrc(du);
+        state.activeWm={id:`wm_${Date.now()}`,name:name||"custom-wm.png",img:im,dataUrl:du,serverPath:null,serverName:null};
+        state.cfg.wmSource="custom";state.cfg.showLabel=false;syncControls();saveCfg();renderWmLibrary();renderPreview();setWmStatus("Đã nạp: "+state.activeWm.name,"ok");
       }
-
-      async function handleWatermarkBlob(blob, name) {
-        const dataUrl = await blobToDataUrl(blob);
-        const img = await loadImageFromSrc(dataUrl, false);
-        await setActiveCustomWatermark(img, name || "clipboard-wm.png", dataUrl);
-      }
-
-      async function saveCurrentWmToLibrary() {
-        if (!state.activeWm || !state.activeWm.img) {
-          setWmStatus("Chưa có ảnh watermark tùy chỉnh để lưu.", "err");
-          return null;
+      async function saveCurrentWmToLibrary(){
+        if(!state.activeWm||!state.activeWm.img){setWmStatus("Chưa có logo tùy chỉnh.","err");return null;}
+        const du=state.activeWm.dataUrl||resizeToPngDataUrl(state.activeWm.img,512);
+        if(state.serverMode){
+          const res=await fetch("/api/watermarks",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:state.activeWm.name,data_url:du})});
+          const data=await res.json();if(!res.ok)throw new Error(data.error||"Lỗi lưu");
+          state.activeWm.serverPath=data.path;state.activeWm.serverName=data.name;state.activeWm.id="srv_"+data.name;
+          await refreshLibrary();setWmStatus("Đã lưu vào watermarks\\"+data.name,"ok");return data.path;
         }
-        const dataUrl = state.activeWm.dataUrl || resizeToPngDataUrl(state.activeWm.img, 512);
-        if (state.serverMode) {
-          const res = await fetch("/api/watermarks", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name: state.activeWm.name, data_url: dataUrl }),
-          });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.error || "Lưu watermark thất bại");
-          state.activeWm.serverPath = data.path;
-          state.activeWm.serverName = data.name;
-          state.activeWm.id = "srv_" + data.name;
-          await refreshLibrary();
-          setWmStatus(`Đã lưu vào watermarks\\${data.name}`, "ok");
-          return data.path;
-        } else {
-          const item = {
-            id: state.activeWm.id,
-            name: state.activeWm.name,
-            dataUrl: resizeToPngDataUrl(state.activeWm.img, 512),
-          };
-          state.wmLibrary = [item, ...state.wmLibrary.filter((x) => x.id !== item.id)].slice(0, MAX_LOCAL_LIB);
-          saveLocalLibrary(); renderWmLibrary();
-          setWmStatus("Đã lưu vào thư viện trình duyệt (localStorage).", "ok");
-          return "";
-        }
+        const it={id:state.activeWm.id,name:state.activeWm.name,dataUrl:resizeToPngDataUrl(state.activeWm.img,512)};
+        state.wmLibrary=[it,...state.wmLibrary.filter((x)=>x.id!==it.id)].slice(0,MAX_LOCAL_LIB);saveLocalLibrary();renderWmLibrary();
+        setWmStatus("Đã lưu vào localStorage.","ok");return "";
       }
-
-      async function fetchWatermarkFromUrl() {
-        const url = $("wmUrlInput").value.trim();
-        if (!url) { setWmStatus("Hãy dán URL ảnh (https://...)", "err"); return; }
+      async function fetchWmUrl(){
+        const u=$("wmUrlInput").value.trim();if(!u){setWmStatus("Hãy dán URL ảnh.","err");return;}
         setWmStatus("Đang tải ảnh từ URL...");
-        if (state.serverMode) {
-          try {
-            const res = await fetch(`/api/fetch-image?url=${encodeURIComponent(url)}`);
-            if (!res.ok) {
-              const err = await res.json().catch(() => ({}));
-              throw new Error(err.error || `HTTP ${res.status}`);
-            }
-            const suggested = res.headers.get("X-Suggested-Name") || "web-watermark.png";
-            const blob = await res.blob();
-            await handleWatermarkBlob(blob, suggested);
-            return;
-          } catch (err) {
-            setWmStatus(`Không tải được URL: ${err.message}`, "err");
-            return;
-          }
+        if(state.serverMode){
+          try{const r=await fetch(`/api/fetch-image?url=${encodeURIComponent(u)}`);if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error||"HTTP "+r.status);}await handleWatermarkBlob(await r.blob(),r.headers.get("X-Suggested-Name")||"web-wm.png");return;}
+          catch(err){setWmStatus("Lỗi tải URL: "+err.message,"err");return;}
         }
-        // Offline direct CORS attempt
-        try {
-          const res = await fetch(url, { mode: "cors" });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const blob = await res.blob();
-          if (!blob.type.startsWith("image/")) throw new Error("URL không phải ảnh.");
-          const fname = url.split("/").pop().split("?")[0] || "web-watermark.png";
-          await handleWatermarkBlob(blob, fname);
-        } catch (err) {
-          setWmStatus("Trang web chặn CORS. Hãy chuột phải vào ảnh → Copy Image → bấm 'Dán Clipboard' (hoặc chạy Open_Studio.bat để bật Local Server).", "err");
-        }
+        try{const r=await fetch(u,{mode:"cors"});if(!r.ok)throw new Error("HTTP "+r.status);const b=await r.blob();if(!b.type.startsWith("image/"))throw new Error("Không phải ảnh.");await handleWatermarkBlob(b,u.split("/").pop().split("?")[0]||"web-wm.png");}
+        catch(_){setWmStatus("Web chặn CORS. Chuột phải vào ảnh → Copy Image → bấm 'Dán Clipboard' (hoặc chạy Open_Studio.bat).","err");}
       }
 
       // ------------------------------------------------------------------
-      // Target Photo Queue
+      // Target Queue, Controls, Config Sync & ZIP
       // ------------------------------------------------------------------
-      function renderFilmstrip() {
-        const strip = $("filmstrip");
-        strip.innerHTML = "";
-        const realCount = state.queue.filter((x) => !x.isDemo).length;
-        $("queueSummary").textContent = realCount === 0 ? "Hàng đợi: 1 ảnh (đang xem ảnh mẫu)" : `Hàng đợi: ${state.queue.length} ảnh`;
-        state.queue.forEach((item, idx) => {
-          const el = document.createElement("div");
-          el.className = "thumb-item" + (idx === state.activeIdx ? " active" : "");
-          el.title = `${item.name} (${item.w}×${item.h})`;
-          const im = document.createElement("img");
-          im.src = item.thumbUrl; im.alt = item.name;
-          el.appendChild(im);
-          el.addEventListener("click", () => { state.activeIdx = idx; renderFilmstrip(); renderPreview(); });
-          if (!item.isDemo || state.queue.length > 1) {
-            const rm = document.createElement("button");
-            rm.className = "thumb-rm"; rm.type = "button"; rm.textContent = "×";
-            rm.addEventListener("click", async (e) => {
-              e.stopPropagation();
-              const removed = state.queue.splice(idx, 1)[0];
-              if (removed && removed.thumbUrl.startsWith("blob:")) URL.revokeObjectURL(removed.thumbUrl);
-              if (state.queue.length === 0) { state.queue.push(await createDemoImage()); state.activeIdx = 0; }
-              else if (state.activeIdx >= state.queue.length) state.activeIdx = state.queue.length - 1;
-              renderFilmstrip(); renderPreview();
-            });
-            el.appendChild(rm);
-          }
+      function renderFilmstrip(){
+        const strip=$("filmstrip");strip.innerHTML="";
+        const rc=state.queue.filter((x)=>!x.isDemo).length;
+        $("queueSummary").textContent=rc===0?"Hàng đợi: 1 ảnh (đang xem ảnh mẫu có ngôi sao Gemini)":`Hàng đợi: ${state.queue.length} ảnh`;
+        state.queue.forEach((it,idx)=>{
+          const el=document.createElement("div");el.className="thumb-item"+(idx===state.activeIdx?" active":"");
+          const im=document.createElement("img");im.src=it.thumbUrl;im.alt=it.name;el.appendChild(im);
+          el.addEventListener("click",()=>{state.activeIdx=idx;renderFilmstrip();renderPreview();});
+          if(!it.isDemo||state.queue.length>1){const rm=document.createElement("button");rm.type="button";rm.className="thumb-rm";rm.textContent="×";rm.addEventListener("click",async(e)=>{e.stopPropagation();const rem=state.queue.splice(idx,1)[0];if(rem&&rem.thumbUrl.startsWith("blob:"))URL.revokeObjectURL(rem.thumbUrl);if(!state.queue.length){state.queue.push(await createDemoImage());state.activeIdx=0;}else if(state.activeIdx>=state.queue.length)state.activeIdx=state.queue.length-1;renderFilmstrip();renderPreview();});el.appendChild(rm);}
           strip.appendChild(el);
         });
       }
-
-      function addFiles(fileList) {
-        const files = Array.from(fileList || []).filter((f) => f.type.startsWith("image/"));
-        if (!files.length) return;
-        const hadOnlyDemo = state.queue.length === 1 && state.queue[0].isDemo;
-        let loaded = 0;
-        files.forEach((file) => {
-          const url = URL.createObjectURL(file);
-          const img = new Image();
-          img.onload = () => {
-            if (hadOnlyDemo && loaded === 0) { state.queue = []; state.activeIdx = 0; }
-            state.queue.push({ id: `${Date.now()}_${Math.random()}`, name: file.name || "image.png", w: img.naturalWidth, h: img.naturalHeight, img, thumbUrl: url, isDemo: false });
-            loaded++;
-            if (loaded === 1) state.activeIdx = state.queue.length - 1;
-            renderFilmstrip(); renderPreview();
-            setStatus(`Đã thêm ${loaded}/${files.length} ảnh.`);
-          };
-          img.onerror = () => URL.revokeObjectURL(url);
-          img.src = url;
-        });
+      function addFiles(fl){
+        const files=Array.from(fl||[]).filter((f)=>f.type.startsWith("image/"));if(!files.length)return;
+        const hadDemo=state.queue.length===1&&state.queue[0].isDemo;let n=0;
+        files.forEach((f)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{if(hadDemo&&n===0){state.queue=[];state.activeIdx=0;}state.queue.push({id:`${Date.now()}_${Math.random()}`,name:f.name||"image.png",w:im.naturalWidth,h:im.naturalHeight,img:im,thumbUrl:u,isDemo:false,manualBoxes:[]});n++;if(n===1)state.activeIdx=state.queue.length-1;renderFilmstrip();renderPreview();setStatus(`Đã thêm ${n}/${files.length} ảnh.`);};im.src=u;});
       }
+      function syncControls(){
+        const c=state.cfg;
+        document.documentElement.setAttribute("data-theme",c.uiTheme||"dark");
+        document.querySelectorAll("#cleanModeGroup .seg-btn").forEach((b)=>b.classList.toggle("active",b.dataset.clean===c.autoClean));
+        $("cleanModeVal").textContent=c.autoClean;
+        $("cleanGeminiChk").checked=Boolean(c.cleanGemini);
+        $("cleanNotebookChk").checked=Boolean(c.cleanNotebook);
+        $("cleanResidualChk").checked=Boolean(c.cleanResidual);
+        $("showOverlayChk").checked=Boolean(c.showOverlay);
+        $("cleanOnlyChk").checked=Boolean(c.cleanOnly);
+        $("eraseToggleBtn").classList.toggle("active",state.eraseMode);
+        document.querySelectorAll(".wm-step-group").forEach((el)=>el.classList.toggle("dimmed",Boolean(c.cleanOnly)));
 
-      // ------------------------------------------------------------------
-      // Controls & Config Sync
-      // ------------------------------------------------------------------
-      function syncControlsFromCfg() {
-        const c = state.cfg;
-        document.documentElement.setAttribute("data-theme", c.uiTheme || "dark");
-        document.querySelectorAll("#wmSourceGroup .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.src === c.wmSource));
-        $("customWmPanel").classList.toggle("hidden", c.wmSource !== "custom");
-        $("wmSourceVal").textContent = c.wmSource === "custom" ? (state.activeWm ? state.activeWm.name : "Chưa chọn") : BRAND;
-
-        $("wmRemoveBg").checked = Boolean(c.wmRemoveBg);
-        $("wmBgControls").classList.toggle("hidden", !c.wmRemoveBg);
-        $("wmBgMode").value = c.wmBgMode;
-        $("wmTolRange").value = c.wmBgTol; $("wmTolVal").textContent = String(c.wmBgTol);
-        $("wmFeatherRange").value = c.wmBgFeather; $("wmFeatherVal").textContent = String(c.wmBgFeather);
-        $("wmTrim").checked = Boolean(c.wmTrim);
-        $("wmMono").checked = Boolean(c.wmMono);
-        document.querySelectorAll("#wmShapeGroup .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.shape === c.wmShape));
-
-        document.querySelectorAll("#styleGroup .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.style === c.style));
-        document.querySelectorAll("#posGroup .pos-btn").forEach((b) => b.classList.toggle("active", b.dataset.pos === c.pos));
-        document.querySelectorAll("#themeGroup .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.theme === c.theme));
-        $("styleVal").textContent = c.style;
-        $("posVal").textContent = c.pos;
-        $("scaleRange").value = c.scale; $("scaleVal").textContent = `${c.scale}%`;
-        $("opacityRange").value = c.opacity; $("opacityVal").textContent = `${c.opacity}%`;
-        $("marginRange").value = c.margin; $("marginVal").textContent = `${Number(c.margin).toFixed(1)}%`;
-
-        $("showLabelToggle").checked = Boolean(c.showLabel);
-        $("labelFields").classList.toggle("hidden", !c.showLabel);
-        $("brandTextInput").value = c.brandText || "";
-        $("subInput").value = c.subtitle || "";
-        $("formatSelect").value = c.format;
-        $("qualityRange").value = c.quality; $("qualityVal").textContent = `${c.quality}%`;
-        $("suffixInput").value = c.suffix;
+        document.querySelectorAll("#wmSourceGroup .seg-btn").forEach((b)=>b.classList.toggle("active",b.dataset.src===c.wmSource));
+        $("customWmPanel").classList.toggle("hidden",c.wmSource!=="custom");
+        $("wmSourceVal").textContent=c.wmSource==="custom"?(state.activeWm?state.activeWm.name:"Chưa chọn"):BRAND;
+        $("wmRemoveBg").checked=Boolean(c.wmRemoveBg);$("wmBgControls").classList.toggle("hidden",!c.wmRemoveBg);
+        $("wmBgMode").value=c.wmBgMode;$("wmTolRange").value=c.wmBgTol;$("wmTolVal").textContent=String(c.wmBgTol);
+        $("wmFeatherRange").value=c.wmBgFeather;$("wmFeatherVal").textContent=String(c.wmBgFeather);
+        $("wmTrim").checked=Boolean(c.wmTrim);$("wmMono").checked=Boolean(c.wmMono);
+        document.querySelectorAll("#wmShapeGroup .seg-btn").forEach((b)=>b.classList.toggle("active",b.dataset.shape===c.wmShape));
+        document.querySelectorAll("#styleGroup .seg-btn").forEach((b)=>b.classList.toggle("active",b.dataset.style===c.style));
+        document.querySelectorAll("#posGroup .pos-btn").forEach((b)=>b.classList.toggle("active",b.dataset.pos===c.pos));
+        document.querySelectorAll("#themeGroup .seg-btn").forEach((b)=>b.classList.toggle("active",b.dataset.theme===c.theme));
+        $("styleVal").textContent=c.style;$("posVal").textContent=c.pos;
+        $("scaleRange").value=c.scale;$("scaleVal").textContent=`${c.scale}%`;
+        $("opacityRange").value=c.opacity;$("opacityVal").textContent=`${c.opacity}%`;
+        $("marginRange").value=c.margin;$("marginVal").textContent=`${Number(c.margin).toFixed(1)}%`;
+        $("showLabelToggle").checked=Boolean(c.showLabel);$("labelFields").classList.toggle("hidden",!c.showLabel);
+        $("brandTextInput").value=c.brandText||"";$("subInput").value=c.subtitle||"";
+        $("formatSelect").value=c.format;$("qualityRange").value=c.quality;$("qualityVal").textContent=`${c.quality}%`;
+        $("suffixInput").value=c.suffix;
       }
-
-      function buildExportConfig(wmPath) {
-        const c = state.cfg;
-        const mimeToFmt = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
-        const isCustom = c.wmSource === "custom" && Boolean(wmPath);
-        const brandText = c.showLabel ? (c.brandText || "").trim() : "";
-        const subtitle = c.showLabel ? (c.subtitle || "").trim() : "";
-        return {
-          style: c.style,
-          pos: c.pos,
-          theme: c.theme,
-          scale: Number((c.scale / 100).toFixed(2)),
-          opacity: Number((c.opacity / 100).toFixed(2)),
-          margin: Number(c.margin),
-          subtitle,
-          show_label: Boolean(c.showLabel),
-          format: mimeToFmt[c.format] || "same",
-          quality: Number(c.quality),
-          suffix: c.suffix,
-          embed_exif: true,
-          watermark: isCustom ? wmPath : "",
-          watermark_remove_bg: Boolean(c.wmRemoveBg),
-          watermark_bg_mode: c.wmBgMode,
-          watermark_bg_tolerance: Number(c.wmBgTol),
-          watermark_bg_feather: Number(c.wmBgFeather),
-          watermark_trim: Boolean(c.wmTrim),
-          watermark_mono: Boolean(c.wmMono),
-          watermark_shape: c.wmShape,
-          brand_text: brandText,
-          author: brandText || BRAND,
+      function buildExportConfig(wmPath){
+        const c=state.cfg,fmt={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[c.format]||"same";
+        const isC=c.wmSource==="custom"&&Boolean(wmPath),bt=c.showLabel?(c.brandText||"").trim():"",sb=c.showLabel?(c.subtitle||"").trim():"";
+        const targets=[]; if(c.cleanGemini)targets.push("gemini"); if(c.cleanNotebook)targets.push("notebook");
+        return{
+          style:c.style,pos:c.pos,theme:c.theme,scale:Number((c.scale/100).toFixed(2)),opacity:Number((c.opacity/100).toFixed(2)),
+          margin:Number(c.margin),subtitle:sb,show_label:Boolean(c.showLabel),format:fmt,quality:Number(c.quality),
+          suffix:c.cleanOnly?"_tonghub":c.suffix,clean_suffix:c.cleanOnly?c.suffix:"_clean",embed_exif:true,
+          watermark:isC?wmPath:"",watermark_remove_bg:Boolean(c.wmRemoveBg),watermark_bg_mode:c.wmBgMode,
+          watermark_bg_tolerance:Number(c.wmBgTol),watermark_bg_feather:Number(c.wmBgFeather),
+          watermark_trim:Boolean(c.wmTrim),watermark_mono:Boolean(c.wmMono),watermark_shape:c.wmShape,
+          brand_text:bt,author:bt||BRAND,
+          auto_clean:c.autoClean,clean_targets:targets.length?targets:["gemini","notebook"],
+          clean_residual:Boolean(c.cleanResidual),clean_only:Boolean(c.cleanOnly),
         };
       }
-
-      function outputFilename(origName, suffix, mime) {
-        const ext = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" }[mime] || ".jpg";
-        const dot = origName.lastIndexOf(".");
-        const base = (dot > 0 ? origName.slice(0, dot) : origName).replace(/[\\/:*?"<>|]/g, "_");
-        return `${base}${suffix || ""}${ext}`;
-      }
-      function canvasToBlob(canvas, mime, quality) {
-        return new Promise((resolve) => canvas.toBlob(resolve, mime, mime === "image/png" ? undefined : quality / 100));
-      }
-      function triggerDownload(blob, filename) {
-        const a = document.createElement("a");
-        const url = URL.createObjectURL(blob);
-        a.href = url; a.download = filename;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-      }
-
-      // Pure-JS ZIP builder (Store method 0, CRC-32 with >>> 0, UTF-8 flag 0x0800)
-      const CRC_TABLE = (() => {
-        const t = new Uint32Array(256);
-        for (let i = 0; i < 256; i++) {
-          let c = i;
-          for (let j = 0; j < 8; j++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
-          t[i] = c >>> 0;
+      function outputFilename(n,s,m){const ext={"image/jpeg":".jpg","image/png":".png","image/webp":".webp"}[m]||".jpg",dot=n.lastIndexOf(".");return`${(dot>0?n.slice(0,dot):n).replace(/[\\/:*?"<>|]/g,"_")}${s||""}${ext}`;}
+      function canvasToBlob(c,m,q){return new Promise((r)=>c.toBlob(r,m,m==="image/png"?undefined:q/100));}
+      function triggerDownload(b,n){const a=document.createElement("a"),u=URL.createObjectURL(b);a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);}
+      const CRC_TABLE=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let j=0;j<8;j++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[i]=c>>>0;}return t;})();
+      function crc32(bytes){let c=0xFFFFFFFF;for(let i=0;i<bytes.length;i++)c=(CRC_TABLE[(c^bytes[i])&0xFF]^(c>>>8))>>>0;return(c^0xFFFFFFFF)>>>0;}
+      function buildZip(entries){
+        const enc=new TextEncoder(),locals=[],centrals=[];let off=0;
+        for(const e of entries){
+          const nb=enc.encode(e.name),d=e.data,crc=crc32(d),sz=d.length;
+          const l=new Uint8Array(30+nb.length),lv=new DataView(l.buffer);
+          lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);lv.setUint16(12,0x5421,true);
+          lv.setUint32(14,crc,true);lv.setUint32(18,sz,true);lv.setUint32(22,sz,true);lv.setUint16(26,nb.length,true);l.set(nb,30);
+          const ch=new Uint8Array(46+nb.length),cv=new DataView(ch.buffer);
+          cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint16(14,0x5421,true);
+          cv.setUint32(16,crc,true);cv.setUint32(20,sz,true);cv.setUint32(24,sz,true);cv.setUint16(28,nb.length,true);cv.setUint32(42,off,true);ch.set(nb,46);
+          locals.push(l,d);centrals.push(ch);off+=l.length+d.length;
         }
-        return t;
-      })();
-      function crc32(bytes) {
-        let crc = 0xFFFFFFFF;
-        for (let i = 0; i < bytes.length; i++) crc = (CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8)) >>> 0;
-        return (crc ^ 0xFFFFFFFF) >>> 0;
+        const cs=centrals.reduce((s,b)=>s+b.length,0),eocd=new Uint8Array(22),ev=new DataView(eocd.buffer);
+        ev.setUint32(0,0x06054b50,true);ev.setUint16(8,entries.length,true);ev.setUint16(10,entries.length,true);ev.setUint32(12,cs,true);ev.setUint32(16,off,true);
+        return new Blob([...locals,...centrals,eocd],{type:"application/zip"});
       }
-      function buildZip(entries) {
-        const encoder = new TextEncoder();
-        const locals = [], centrals = [];
-        let offset = 0;
-        for (const entry of entries) {
-          const nameBytes = encoder.encode(entry.name);
-          const data = entry.data;
-          const crc = crc32(data);
-          const size = data.length;
-          const lfh = new Uint8Array(30 + nameBytes.length);
-          const lv = new DataView(lfh.buffer);
-          lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
-          lv.setUint16(8, 0, true); lv.setUint16(10, 0, true); lv.setUint16(12, 0x5421, true);
-          lv.setUint32(14, crc, true); lv.setUint32(18, size, true); lv.setUint32(22, size, true);
-          lv.setUint16(26, nameBytes.length, true); lv.setUint16(28, 0, true);
-          lfh.set(nameBytes, 30);
-
-          const cdh = new Uint8Array(46 + nameBytes.length);
-          const cv = new DataView(cdh.buffer);
-          cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
-          cv.setUint16(8, 0x0800, true); cv.setUint16(10, 0, true); cv.setUint16(12, 0, true);
-          cv.setUint16(14, 0x5421, true); cv.setUint32(16, crc, true); cv.setUint32(20, size, true);
-          cv.setUint32(24, size, true); cv.setUint16(28, nameBytes.length, true);
-          cv.setUint32(42, offset, true); cdh.set(nameBytes, 46);
-          locals.push(lfh, data); centrals.push(cdh); offset += lfh.length + data.length;
-        }
-        const centralSize = centrals.reduce((s, b) => s + b.length, 0);
-        const eocd = new Uint8Array(22);
-        const ev = new DataView(eocd.buffer);
-        ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
-        ev.setUint32(12, centralSize, true); ev.setUint32(16, offset, true);
-        return new Blob([...locals, ...centrals, eocd], { type: "application/zip" });
+      async function checkLocalServer(){
+        if(!location.protocol.startsWith("http"))return;
+        try{const r=await fetch("/api/health",{cache:"no-store"});if(r.ok){const d=await r.json();if(d.app==="tonghub-watermark-studio"){state.serverMode=true;$("modeDot").classList.add("ok");$("modeLabel").textContent="Local Server (No-CORS)";$("aboutModeVal").textContent="Local Server (127.0.0.1)";}}}catch(_){}
       }
 
-      async function checkLocalServer() {
-        if (!location.protocol.startsWith("http")) return;
-        try {
-          const res = await fetch("/api/health", { cache: "no-store" });
-          if (res.ok) {
-            const data = await res.json();
-            if (data.app === "tonghub-watermark-studio") {
-              state.serverMode = true;
-              $("modeDot").classList.add("ok");
-              $("modeLabel").textContent = "Local Server (No-CORS)";
-              $("aboutModeVal").textContent = "Local Server (127.0.0.1)";
-            }
-          }
-        } catch (_) {}
+      // Manual Erase Box pointer drawing (native pixel mapping!)
+      function canvasPoint(e) {
+        const rect = previewCanvas.getBoundingClientRect();
+        const pt = e.touches && e.touches[0] ? e.touches[0] : (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0] : e);
+        const x = (pt.clientX - rect.left) * (previewCanvas.width / Math.max(1, rect.width));
+        const y = (pt.clientY - rect.top) * (previewCanvas.height / Math.max(1, rect.height));
+        return [Math.max(0, Math.min(previewCanvas.width, x)), Math.max(0, Math.min(previewCanvas.height, y))];
       }
 
-      function bindEvents() {
-        $("themeToggle").addEventListener("click", () => {
-          state.cfg.uiTheme = state.cfg.uiTheme === "dark" ? "light" : "dark";
-          syncControlsFromCfg(); saveCfg();
+      function bindEvents(){
+        $("themeToggle").addEventListener("click",()=>{state.cfg.uiTheme=state.cfg.uiTheme==="dark"?"light":"dark";syncControls();saveCfg();});
+
+        // AI Clean controls
+        document.querySelectorAll("#cleanModeGroup .seg-btn").forEach((b)=>b.addEventListener("click",()=>{state.cfg.autoClean=b.dataset.clean;syncControls();saveCfg();renderPreview();}));
+        $("cleanGeminiChk").addEventListener("change",(e)=>{state.cfg.cleanGemini=e.target.checked;saveCfg();renderPreview();});
+        $("cleanNotebookChk").addEventListener("change",(e)=>{state.cfg.cleanNotebook=e.target.checked;saveCfg();renderPreview();});
+        $("cleanResidualChk").addEventListener("change",(e)=>{state.cfg.cleanResidual=e.target.checked;saveCfg();renderPreview();});
+        $("showOverlayChk").addEventListener("change",(e)=>{state.cfg.showOverlay=e.target.checked;saveCfg();renderPreview();});
+        $("cleanOnlyChk").addEventListener("change",(e)=>{
+          state.cfg.cleanOnly=e.target.checked;
+          if(!state.cfg.suffixCustom) state.cfg.suffix = state.cfg.cleanOnly ? "_clean" : "_tonghub";
+          syncControls();saveCfg();renderPreview();
         });
 
-        // Source switch
-        document.querySelectorAll("#wmSourceGroup .seg-btn").forEach((b) => {
-          b.addEventListener("click", () => {
-            state.cfg.wmSource = b.dataset.src;
-            if (b.dataset.src === "custom" && !state.activeWm) state.cfg.showLabel = false;
-            else if (b.dataset.src === "default") {
-              state.cfg.showLabel = true;
-              if (!state.cfg.subtitle) state.cfg.subtitle = "© 2026 · All rights reserved";
-            }
-            syncControlsFromCfg(); saveCfg(); renderWmLibrary(); renderPreview();
-          });
-        });
+        $("eraseToggleBtn").addEventListener("click",()=>{state.eraseMode=!state.eraseMode;state.dragBox=null;syncControls();renderPreview();});
+        $("eraseUndoBtn").addEventListener("click",()=>{const it=state.queue[state.activeIdx];if(it&&it.manualBoxes&&it.manualBoxes.length){it.manualBoxes.pop();renderPreview();}});
+        $("eraseClearBtn").addEventListener("click",()=>{const it=state.queue[state.activeIdx];if(it){it.manualBoxes=[];renderPreview();}});
 
-        // Custom WM loaders
-        $("wmPickBtn").addEventListener("click", () => $("wmFileInput").click());
-        $("wmFileInput").addEventListener("change", async (e) => {
-          const f = e.target.files && e.target.files[0];
-          if (f) await handleWatermarkBlob(f, f.name);
-          e.target.value = "";
-        });
-        $("wmFetchBtn").addEventListener("click", fetchWatermarkFromUrl);
-        $("wmUrlInput").addEventListener("keydown", (e) => { if (e.key === "Enter") fetchWatermarkFromUrl(); });
-        $("wmSaveLibBtn").addEventListener("click", () => saveCurrentWmToLibrary().catch((err) => setWmStatus(err.message, "err")));
-
-        $("wmPasteBtn").addEventListener("click", async () => {
-          if (navigator.clipboard && navigator.clipboard.read) {
-            try {
-              const items = await navigator.clipboard.read();
-              for (const item of items) {
-                const imgType = item.types.find((t) => t.startsWith("image/"));
-                if (imgType) {
-                  const blob = await item.getType(imgType);
-                  await handleWatermarkBlob(blob, "clipboard-wm.png");
-                  return;
-                }
-              }
-            } catch (_) {}
-          }
-          wmDropBox.focus();
-          setWmStatus("Hãy click vào khung xem trước phía trên rồi nhấn Ctrl+V để dán ảnh watermark.", "");
-        });
-
-        ["dragenter", "dragover"].forEach((ev) => wmDropBox.addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); wmDropBox.classList.add("drag-over"); }));
-        ["dragleave", "drop"].forEach((ev) => wmDropBox.addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); wmDropBox.classList.remove("drag-over"); }));
-        wmDropBox.addEventListener("drop", async (e) => {
-          const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-          if (f && f.type.startsWith("image/")) await handleWatermarkBlob(f, f.name);
-        });
-
-        // Presets
-        const presets = {
-          original: { wmRemoveBg: false, wmTrim: false, wmMono: false, wmShape: "none" },
-          nobg: { wmRemoveBg: true, wmBgMode: "auto", wmBgTol: 38, wmBgFeather: 12, wmTrim: true, wmMono: false, wmShape: "none" },
-          mono: { wmRemoveBg: true, wmBgMode: "auto", wmBgTol: 38, wmBgFeather: 12, wmTrim: true, wmMono: true, wmShape: "none" },
-          seal: { wmRemoveBg: false, wmTrim: true, wmMono: false, wmShape: "circle" },
+        let dragStart=null;
+        const startDrag=(e)=>{if(!state.eraseMode)return;e.preventDefault();dragStart=canvasPoint(e);state.dragBox=[dragStart[0],dragStart[1],1,1];};
+        const moveDrag=(e)=>{if(!state.eraseMode||!dragStart)return;e.preventDefault();const p=canvasPoint(e);state.dragBox=[Math.min(dragStart[0],p[0]),Math.min(dragStart[1],p[1]),Math.abs(p[0]-dragStart[0]),Math.abs(p[1]-dragStart[1])];renderPreview();};
+        const endDrag=(e)=>{
+          if(!state.eraseMode||!dragStart)return;
+          const p=canvasPoint(e),bx=Math.min(dragStart[0],p[0]),by=Math.min(dragStart[1],p[1]),bw=Math.abs(p[0]-dragStart[0]),bh=Math.abs(p[1]-dragStart[1]);
+          dragStart=null;state.dragBox=null;
+          const it=state.queue[state.activeIdx];
+          if(it&&bw>=6&&bh>=6){it.manualBoxes=it.manualBoxes||[];it.manualBoxes.push({x:Math.round(bx),y:Math.round(by),w:Math.round(bw),h:Math.round(bh)});}
+          renderPreview();
         };
-        document.querySelectorAll("#wmPresetGroup .seg-btn").forEach((b) => {
-          b.addEventListener("click", () => {
-            Object.assign(state.cfg, presets[b.dataset.preset]);
-            document.querySelectorAll("#wmPresetGroup .seg-btn").forEach((x) => x.classList.toggle("active", x === b));
-            syncControlsFromCfg(); saveCfg(); renderPreview();
-          });
+        previewCanvas.addEventListener("mousedown",startDrag);window.addEventListener("mousemove",moveDrag);window.addEventListener("mouseup",endDrag);
+        previewCanvas.addEventListener("touchstart",startDrag,{passive:false});previewCanvas.addEventListener("touchmove",moveDrag,{passive:false});previewCanvas.addEventListener("touchend",endDrag);
+
+        // Source & Custom WM
+        document.querySelectorAll("#wmSourceGroup .seg-btn").forEach((b)=>b.addEventListener("click",()=>{state.cfg.wmSource=b.dataset.src;if(b.dataset.src==="custom"&&!state.activeWm)state.cfg.showLabel=false;else if(b.dataset.src==="default"){state.cfg.showLabel=true;if(!state.cfg.subtitle)state.cfg.subtitle="© 2026 · All rights reserved";}syncControls();saveCfg();renderWmLibrary();renderPreview();}));
+        $("wmPickBtn").addEventListener("click",()=>$("wmFileInput").click());
+        $("wmFileInput").addEventListener("change",async(e)=>{const f=e.target.files&&e.target.files[0];if(f)await handleWatermarkBlob(f,f.name);e.target.value="";});
+        $("wmFetchBtn").addEventListener("click",fetchWmUrl);
+        $("wmUrlInput").addEventListener("keydown",(e)=>{if(e.key==="Enter")fetchWmUrl();});
+        $("wmSaveLibBtn").addEventListener("click",()=>saveCurrentWmToLibrary().catch((err)=>setWmStatus(err.message,"err")));
+        $("wmPasteBtn").addEventListener("click",async()=>{if(navigator.clipboard&&navigator.clipboard.read){try{const its=await navigator.clipboard.read();for(const it of its){const t=it.types.find((x)=>x.startsWith("image/"));if(t){await handleWatermarkBlob(await it.getType(t),"clipboard-wm.png");return;}}}catch(_){}}wmDropBox.focus();setWmStatus("Click khung xem trước logo rồi nhấn Ctrl+V.","");});
+        ["dragenter","dragover"].forEach((ev)=>wmDropBox.addEventListener(ev,(e)=>{e.preventDefault();e.stopPropagation();wmDropBox.classList.add("drag-over");}));
+        ["dragleave","drop"].forEach((ev)=>wmDropBox.addEventListener(ev,(e)=>{e.preventDefault();e.stopPropagation();wmDropBox.classList.remove("drag-over");}));
+        wmDropBox.addEventListener("drop",async(e)=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f&&f.type.startsWith("image/"))await handleWatermarkBlob(f,f.name);});
+        const presets={original:{wmRemoveBg:false,wmTrim:false,wmMono:false,wmShape:"none"},nobg:{wmRemoveBg:true,wmBgMode:"auto",wmBgTol:38,wmBgFeather:12,wmTrim:true,wmMono:false,wmShape:"none"},mono:{wmRemoveBg:true,wmBgMode:"auto",wmBgTol:38,wmBgFeather:12,wmTrim:true,wmMono:true,wmShape:"none"},seal:{wmRemoveBg:false,wmTrim:true,wmMono:false,wmShape:"circle"}};
+        document.querySelectorAll("#wmPresetGroup .seg-btn").forEach((b)=>b.addEventListener("click",()=>{Object.assign(state.cfg,presets[b.dataset.preset]);document.querySelectorAll("#wmPresetGroup .seg-btn").forEach((x)=>x.classList.toggle("active",x===b));syncControls();saveCfg();renderPreview();}));
+        $("wmRemoveBg").addEventListener("change",(e)=>{state.cfg.wmRemoveBg=e.target.checked;syncControls();saveCfg();renderPreview();});
+        $("wmBgMode").addEventListener("change",(e)=>{state.cfg.wmBgMode=e.target.value;saveCfg();renderPreview();});
+        $("wmTolRange").addEventListener("input",(e)=>{state.cfg.wmBgTol=Number(e.target.value);$("wmTolVal").textContent=e.target.value;saveCfg();renderPreview();});
+        $("wmFeatherRange").addEventListener("input",(e)=>{state.cfg.wmBgFeather=Number(e.target.value);$("wmFeatherVal").textContent=e.target.value;saveCfg();renderPreview();});
+        $("wmTrim").addEventListener("change",(e)=>{state.cfg.wmTrim=e.target.checked;saveCfg();renderPreview();});
+        $("wmMono").addEventListener("change",(e)=>{state.cfg.wmMono=e.target.checked;saveCfg();renderPreview();});
+        document.querySelectorAll("#wmShapeGroup .seg-btn").forEach((b)=>b.addEventListener("click",()=>{state.cfg.wmShape=b.dataset.shape;syncControls();saveCfg();renderPreview();}));
+
+        // Target queue
+        $("pickFilesBtn").addEventListener("click",()=>$("fileInput").click());
+        $("fileInput").addEventListener("change",(e)=>{addFiles(e.target.files);e.target.value="";});
+        $("demoBtn").addEventListener("click",async()=>{state.queue=[await createDemoImage()];state.activeIdx=0;renderFilmstrip();renderPreview();});
+        $("clearQueueBtn").addEventListener("click",async()=>{state.queue.forEach((x)=>{if(x.thumbUrl.startsWith("blob:"))URL.revokeObjectURL(x.thumbUrl);});state.cleanCache.clear();state.queue=[await createDemoImage()];state.activeIdx=0;renderFilmstrip();renderPreview();});
+        ["dragenter","dragover"].forEach((ev)=>dropZone.addEventListener(ev,(e)=>{if(state.eraseMode)return;e.preventDefault();dropZone.classList.add("drag-over");}));
+        ["dragleave","drop"].forEach((ev)=>dropZone.addEventListener(ev,(e)=>{e.preventDefault();dropZone.classList.remove("drag-over");}));
+        dropZone.addEventListener("drop",(e)=>{if(!state.eraseMode)addFiles(e.dataTransfer.files);});
+        window.addEventListener("paste",async(e)=>{const fs=[];for(const it of (e.clipboardData||{}).items||[]){if(it.kind==="file"&&it.type.startsWith("image/")){const f=it.getAsFile();if(f)fs.push(f);}}if(!fs.length)return;if(document.activeElement===wmDropBox){e.preventDefault();await handleWatermarkBlob(fs[0],"clipboard-wm.png");}else addFiles(fs);});
+
+        const cmp=$("compareBtn"),on=()=>{state.showOriginal=true;renderPreview();},off=()=>{state.showOriginal=false;renderPreview();};
+        cmp.addEventListener("mousedown",on);cmp.addEventListener("mouseup",off);cmp.addEventListener("mouseleave",off);
+        cmp.addEventListener("touchstart",(e)=>{e.preventDefault();on();},{passive:false});cmp.addEventListener("touchend",off);
+
+        document.querySelectorAll("#styleGroup .seg-btn").forEach((b)=>b.addEventListener("click",()=>{state.cfg.style=b.dataset.style;if(state.cfg.style==="tiled"&&state.cfg.opacity>40)state.cfg.opacity=22;else if(state.cfg.style!=="tiled"&&state.cfg.opacity<40)state.cfg.opacity=90;syncControls();saveCfg();renderPreview();}));
+        document.querySelectorAll("#posGroup .pos-btn").forEach((b)=>b.addEventListener("click",()=>{state.cfg.pos=b.dataset.pos;syncControls();saveCfg();renderPreview();}));
+        document.querySelectorAll("#themeGroup .seg-btn").forEach((b)=>b.addEventListener("click",()=>{state.cfg.theme=b.dataset.theme;syncControls();saveCfg();renderPreview();}));
+        const bindR=(id,k,fi)=>$(id).addEventListener("input",(e)=>{state.cfg[k]=Number(e.target.value);$(fi).textContent=k==="margin"?`${state.cfg[k].toFixed(1)}%`:`${state.cfg[k]}%`;saveCfg();renderPreview();});
+        bindR("scaleRange","scale","scaleVal");bindR("opacityRange","opacity","opacityVal");bindR("marginRange","margin","marginVal");bindR("qualityRange","quality","qualityVal");
+        $("showLabelToggle").addEventListener("change",(e)=>{state.cfg.showLabel=e.target.checked;syncControls();saveCfg();renderPreview();});
+        $("brandTextInput").addEventListener("input",(e)=>{state.cfg.brandText=e.target.value;saveCfg();renderPreview();});
+        $("subInput").addEventListener("input",(e)=>{state.cfg.subtitle=e.target.value;saveCfg();renderPreview();});
+        $("formatSelect").addEventListener("change",(e)=>{state.cfg.format=e.target.value;saveCfg();});
+        $("suffixInput").addEventListener("input",(e)=>{state.cfg.suffix=e.target.value;state.cfg.suffixCustom=true;saveCfg();});
+        $("resetBtn").addEventListener("click",()=>{const ut=state.cfg.uiTheme;state.cfg=Object.assign({},DEFAULT_CFG,{uiTheme:ut});state.eraseMode=false;syncControls();saveCfg();renderWmLibrary();renderPreview();setStatus("Đã khôi phục mặc định.");});
+
+        $("saveConfigBtn").addEventListener("click",async()=>{
+          try{
+            let wmPath="";if(state.cfg.wmSource==="custom"&&state.activeWm){wmPath=state.serverMode?(state.activeWm.serverPath||await saveCurrentWmToLibrary()):"watermarks/"+(state.activeWm.name||"custom-wm.png");}
+            const obj=buildExportConfig(wmPath);
+            if(state.serverMode){const r=await fetch("/api/config",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)});const d=await r.json();if(!r.ok)throw new Error(d.error||"Lỗi lưu");setStatus("Đã lưu config.json (gồm Auto-Clean AI) cho Drop & Watch!","ok");}
+            else{triggerDownload(new Blob([JSON.stringify(obj,null,2)+"\n"],{type:"application/json"}),"config.json");setStatus("Đã tải config.json — đặt vào D:\\Tools\\Watermark Studio\\.","ok");}
+          }catch(err){setStatus("Lỗi lưu config.json: "+err.message,"err");}
         });
 
-        $("wmRemoveBg").addEventListener("change", (e) => { state.cfg.wmRemoveBg = e.target.checked; syncControlsFromCfg(); saveCfg(); renderPreview(); });
-        $("wmBgMode").addEventListener("change", (e) => { state.cfg.wmBgMode = e.target.value; saveCfg(); renderPreview(); });
-        $("wmTolRange").addEventListener("input", (e) => { state.cfg.wmBgTol = Number(e.target.value); $("wmTolVal").textContent = e.target.value; saveCfg(); renderPreview(); });
-        $("wmFeatherRange").addEventListener("input", (e) => { state.cfg.wmBgFeather = Number(e.target.value); $("wmFeatherVal").textContent = e.target.value; saveCfg(); renderPreview(); });
-        $("wmTrim").addEventListener("change", (e) => { state.cfg.wmTrim = e.target.checked; saveCfg(); renderPreview(); });
-        $("wmMono").addEventListener("change", (e) => { state.cfg.wmMono = e.target.checked; saveCfg(); renderPreview(); });
-        document.querySelectorAll("#wmShapeGroup .seg-btn").forEach((b) => {
-          b.addEventListener("click", () => { state.cfg.wmShape = b.dataset.shape; syncControlsFromCfg(); saveCfg(); renderPreview(); });
+        $("downloadOneBtn").addEventListener("click",async()=>{
+          const it=state.queue[state.activeIdx];if(!it)return;
+          const res=renderExportCanvas(it,state.cfg);
+          const blob=await canvasToBlob(res.canvas,state.cfg.format,state.cfg.quality);
+          const name=outputFilename(it.name,state.cfg.suffix,state.cfg.format);
+          triggerDownload(blob,name);setStatus(`Đã tải ${name} (sạch overlay)`,"ok");
         });
-
-        // Target queue events
-        $("pickFilesBtn").addEventListener("click", () => $("fileInput").click());
-        $("fileInput").addEventListener("change", (e) => { addFiles(e.target.files); e.target.value = ""; });
-        $("demoBtn").addEventListener("click", async () => { state.queue = [await createDemoImage()]; state.activeIdx = 0; renderFilmstrip(); renderPreview(); });
-        $("clearQueueBtn").addEventListener("click", async () => {
-          state.queue.forEach((x) => { if (x.thumbUrl.startsWith("blob:")) URL.revokeObjectURL(x.thumbUrl); });
-          state.queue = [await createDemoImage()]; state.activeIdx = 0; renderFilmstrip(); renderPreview();
-        });
-
-        ["dragenter", "dragover"].forEach((ev) => dropZone.addEventListener(ev, (e) => { e.preventDefault(); dropZone.classList.add("drag-over"); }));
-        ["dragleave", "drop"].forEach((ev) => dropZone.addEventListener(ev, (e) => { e.preventDefault(); dropZone.classList.remove("drag-over"); }));
-        dropZone.addEventListener("drop", (e) => addFiles(e.dataTransfer.files));
-
-        // Context-aware Ctrl+V: if watermark preview box focused -> set watermark; else -> add target photo
-        window.addEventListener("paste", async (e) => {
-          const items = (e.clipboardData || {}).items || [];
-          const files = [];
-          for (const it of items) {
-            if (it.kind === "file" && it.type.startsWith("image/")) {
-              const f = it.getAsFile();
-              if (f) files.push(f);
-            }
+        $("downloadZipBtn").addEventListener("click",async()=>{
+          if(!state.queue.length)return;$("downloadOneBtn").disabled=true;$("downloadZipBtn").disabled=true;$("progressWrap").classList.add("active");
+          const entries=[],used=new Map();
+          for(let i=0;i<state.queue.length;i++){
+            const it=state.queue[i];$("progressText").textContent=`Đang xuất ${i+1}/${state.queue.length}: ${it.name}`;$("progressFill").style.width=`${Math.round(((i+0.5)/state.queue.length)*100)}%`;
+            const res=renderExportCanvas(it,state.cfg),blob=await canvasToBlob(res.canvas,state.cfg.format,state.cfg.quality);
+            let fn=outputFilename(it.name,state.cfg.suffix,state.cfg.format);
+            if(used.has(fn)){const n=used.get(fn)+1;used.set(fn,n);const dot=fn.lastIndexOf(".");fn=`${fn.slice(0,dot)}_${n}${fn.slice(dot)}`;}else used.set(fn,1);
+            entries.push({name:fn,data:new Uint8Array(await blob.arrayBuffer())});$("progressFill").style.width=`${Math.round(((i+1)/state.queue.length)*100)}%`;await new Promise((r)=>setTimeout(r,10));
           }
-          if (!files.length) return;
-          if (document.activeElement === wmDropBox) {
-            e.preventDefault();
-            await handleWatermarkBlob(files[0], "clipboard-wm.png");
-          } else {
-            addFiles(files);
-          }
+          triggerDownload(buildZip(entries),`TongHub-${state.cfg.cleanOnly?"Cleaned":"Watermarked"}-${entries.length}.zip`);
+          setStatus(`Đã xuất ${entries.length} ảnh vào ZIP.`,"ok");$("downloadOneBtn").disabled=false;$("downloadZipBtn").disabled=false;setTimeout(()=>$("progressWrap").classList.remove("active"),1800);
         });
 
-        const cmp = $("compareBtn");
-        const on = () => { state.showOriginal = true; renderPreview(); };
-        const off = () => { state.showOriginal = false; renderPreview(); };
-        cmp.addEventListener("mousedown", on); cmp.addEventListener("mouseup", off); cmp.addEventListener("mouseleave", off);
-        cmp.addEventListener("touchstart", (e) => { e.preventDefault(); on(); }, { passive: false });
-        cmp.addEventListener("touchend", off);
-
-        document.querySelectorAll("#styleGroup .seg-btn").forEach((b) => b.addEventListener("click", () => {
-          state.cfg.style = b.dataset.style;
-          if (state.cfg.style === "tiled" && state.cfg.opacity > 40) state.cfg.opacity = 22;
-          else if (state.cfg.style !== "tiled" && state.cfg.opacity < 40) state.cfg.opacity = 90;
-          syncControlsFromCfg(); saveCfg(); renderPreview();
-        }));
-        document.querySelectorAll("#posGroup .pos-btn").forEach((b) => b.addEventListener("click", () => { state.cfg.pos = b.dataset.pos; syncControlsFromCfg(); saveCfg(); renderPreview(); }));
-        document.querySelectorAll("#themeGroup .seg-btn").forEach((b) => b.addEventListener("click", () => { state.cfg.theme = b.dataset.theme; syncControlsFromCfg(); saveCfg(); renderPreview(); }));
-
-        const bindR = (id, key, fmtId) => $(id).addEventListener("input", (e) => {
-          state.cfg[key] = Number(e.target.value);
-          $(fmtId).textContent = key === "margin" ? `${state.cfg[key].toFixed(1)}%` : `${state.cfg[key]}%`;
-          saveCfg(); renderPreview();
-        });
-        bindR("scaleRange", "scale", "scaleVal");
-        bindR("opacityRange", "opacity", "opacityVal");
-        bindR("marginRange", "margin", "marginVal");
-        bindR("qualityRange", "quality", "qualityVal");
-
-        $("showLabelToggle").addEventListener("change", (e) => { state.cfg.showLabel = e.target.checked; syncControlsFromCfg(); saveCfg(); renderPreview(); });
-        $("brandTextInput").addEventListener("input", (e) => { state.cfg.brandText = e.target.value; saveCfg(); renderPreview(); });
-        $("subInput").addEventListener("input", (e) => { state.cfg.subtitle = e.target.value; saveCfg(); renderPreview(); });
-        $("formatSelect").addEventListener("change", (e) => { state.cfg.format = e.target.value; saveCfg(); });
-        $("suffixInput").addEventListener("input", (e) => { state.cfg.suffix = e.target.value; saveCfg(); });
-
-        $("resetBtn").addEventListener("click", () => {
-          const uiTheme = state.cfg.uiTheme;
-          state.cfg = Object.assign({}, DEFAULT_CFG, { uiTheme });
-          syncControlsFromCfg(); saveCfg(); renderWmLibrary(); renderPreview();
-          setStatus("Đã khôi phục thiết lập mặc định.");
-        });
-
-        $("saveConfigBtn").addEventListener("click", async () => {
-          try {
-            let wmPath = "";
-            if (state.cfg.wmSource === "custom" && state.activeWm) {
-              if (state.serverMode) {
-                wmPath = state.activeWm.serverPath || (await saveCurrentWmToLibrary());
-              } else {
-                wmPath = "watermarks/" + (state.activeWm.name || "custom-watermark.png");
-              }
-            }
-            const cfgObj = buildExportConfig(wmPath);
-            if (state.serverMode) {
-              const res = await fetch("/api/config", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(cfgObj),
-              });
-              const data = await res.json();
-              if (!res.ok) throw new Error(data.error || "Lỗi lưu config.json");
-              setStatus("Đã lưu config.json cho Drop_To_Watermark.bat & Watch_Inbox.bat!", "ok");
-            } else {
-              const blob = new Blob([JSON.stringify(cfgObj, null, 2) + "\n"], { type: "application/json" });
-              triggerDownload(blob, "config.json");
-              setStatus("Đã tải config.json — đặt vào D:\\Tools\\Watermark Studio\\ (nhớ chép logo vào watermarks\\ nếu dùng ảnh riêng).", "ok");
-            }
-          } catch (err) {
-            setStatus("Lỗi lưu config.json: " + err.message, "err");
-          }
-        });
-
-        $("downloadOneBtn").addEventListener("click", async () => {
-          const item = state.queue[state.activeIdx]; if (!item) return;
-          const { canvas } = renderWatermarkedCanvas(item.img, state.cfg);
-          const blob = await canvasToBlob(canvas, state.cfg.format, state.cfg.quality);
-          const name = outputFilename(item.name, state.cfg.suffix, state.cfg.format);
-          triggerDownload(blob, name);
-          setStatus(`Đã tải ${name}`, "ok");
-        });
-
-        $("downloadZipBtn").addEventListener("click", async () => {
-          if (!state.queue.length) return;
-          $("downloadOneBtn").disabled = true; $("downloadZipBtn").disabled = true;
-          $("progressWrap").classList.add("active");
-          const entries = []; const used = new Map();
-          for (let i = 0; i < state.queue.length; i++) {
-            const item = state.queue[i];
-            $("progressText").textContent = `Đang xuất ${i + 1}/${state.queue.length}: ${item.name}`;
-            $("progressFill").style.width = `${Math.round(((i + 0.5) / state.queue.length) * 100)}%`;
-            const { canvas } = renderWatermarkedCanvas(item.img, state.cfg);
-            const blob = await canvasToBlob(canvas, state.cfg.format, state.cfg.quality);
-            let fname = outputFilename(item.name, state.cfg.suffix, state.cfg.format);
-            if (used.has(fname)) { const n = used.get(fname) + 1; used.set(fname, n); const dot = fname.lastIndexOf("."); fname = `${fname.slice(0, dot)}_${n}${fname.slice(dot)}`; }
-            else used.set(fname, 1);
-            entries.push({ name: fname, data: new Uint8Array(await blob.arrayBuffer()) });
-            $("progressFill").style.width = `${Math.round(((i + 1) / state.queue.length) * 100)}%`;
-            await new Promise((r) => setTimeout(r, 10));
-          }
-          triggerDownload(buildZip(entries), `TongHub-Watermarked-${entries.length}.zip`);
-          setStatus(`Đã xuất ${entries.length} ảnh vào file ZIP.`, "ok");
-          $("downloadOneBtn").disabled = false; $("downloadZipBtn").disabled = false;
-          setTimeout(() => $("progressWrap").classList.remove("active"), 1800);
-        });
-
-        const dlg = $("ts-about-dialog");
-        $("ts-open-about").addEventListener("click", () => dlg.showModal());
-        $("ts-close-about").addEventListener("click", () => dlg.close());
-        dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+        const dlg=$("ts-about-dialog");$("ts-open-about").addEventListener("click",()=>dlg.showModal());$("ts-close-about").addEventListener("click",()=>dlg.close());dlg.addEventListener("click",(e)=>{if(e.target===dlg)dlg.close();});
       }
 
-      async function init() {
-        await checkLocalServer();
-        await refreshLibrary();
-        syncControlsFromCfg();
-        bindEvents();
-        state.queue = [await createDemoImage()];
-        renderFilmstrip();
-        renderPreview();
-      }
+      async function init(){await checkLocalServer();await refreshLibrary();syncControls();bindEvents();state.queue=[await createDemoImage()];renderFilmstrip();renderPreview();}
       init();
     })();
   </script>
