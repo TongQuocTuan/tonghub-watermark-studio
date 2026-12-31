@@ -72,11 +72,11 @@ if (-not (Test-Path $venvPy)) {
     }
 }
 
-Write-Host "Đang cài đặt thư viện từ requirements.txt (Pillow)..." -ForegroundColor Cyan
+Write-Host "Đang cài đặt thư viện từ requirements.txt (Pillow, numpy, opencv-python-headless)..." -ForegroundColor Cyan
 & $venvPy -m pip install --upgrade pip --quiet
 & $venvPy -m pip install -r (Join-Path $AppDir "requirements.txt")
 if ($LASTEXITCODE -ne 0) {
-    throw "Cài đặt Pillow thất bại (mã lỗi $LASTEXITCODE)."
+    throw "Cài đặt thư viện từ requirements.txt (Pillow, numpy, opencv-python-headless) thất bại (mã lỗi $LASTEXITCODE)."
 }
 
 & $venvPy -c "import PIL; print('[OK] Pillow', PIL.__version__)"
